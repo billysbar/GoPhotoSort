@@ -51,7 +51,7 @@ photos taken around the same day, and finally uses just the date.
    This also installs **exiftool**, which GoPhotoSort uses to read the dates and
    locations inside photos.
 
-To install without Homebrew, see [Install](../README.md#install) in the README.
+To install without Homebrew, see [Install](https://github.com/billysbar/GoPhotoSort#install) in the README.
 
 ### On Linux
 
