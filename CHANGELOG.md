@@ -6,6 +6,8 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-23
+
 First public release.
 
 ### Added
@@ -30,3 +32,6 @@ First public release.
   them from this repository.
 - Places outside the built-in list of cities are looked up with OpenStreetMap.
   Only rounded coordinates are sent, and `--offline` prevents it.
+
+[Unreleased]: https://github.com/billysbar/GoPhotoSort/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/billysbar/GoPhotoSort/releases/tag/v1.0.0
