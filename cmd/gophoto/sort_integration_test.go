@@ -205,3 +205,39 @@ func TestSortPreviewDoesNotCreateTheLibrary(t *testing.T) {
 	}
 	mustNotExist(t, lib)
 }
+
+func TestSortUsesCountrySuffixesInFilenames(t *testing.T) {
+	ses := newSession()
+	requireExiftoolForTest(t)
+	ses.hermetic(t)
+	silence(t)
+	src, lib := t.TempDir(), filepath.Join(t.TempDir(), "sorted")
+	for i, name := range []string{
+		"2020-02-15-1200-salta-argentina.jpg",
+		"2020-05-15-1200-cusco-peru.jpg",
+		"2020-06-15-1200-whanganui-new-zealand.jpg",
+		"2020-08-15-1200-da-nang-viet-nam.jpg",
+		"2020-07-15-1200-roast-turkey.jpg",
+		"2020-03-15-1200-basketball-jersey.jpg",
+		"2020-04-15-1200-school-reunion.jpg",
+	} {
+		writeTestJPEG(t, filepath.Join(src, name), uint8(i+1)*30, 0, 0, "")
+	}
+	if code := ses.run([]string{"sort", src, lib, "-y", "--offline"}); code != 0 {
+		t.Fatalf("sort exit code %d", code)
+	}
+	for _, want := range []string{
+		"2020/argentina/salta/2020-02-15-1200-salta.jpg",
+		"2020/peru/cusco/2020-05-15-1200-cusco.jpg",
+		"2020/new-zealand/whanganui/2020-06-15-1200-whanganui.jpg",
+		"2020/vietnam/da-nang/2020-08-15-1200-da-nang.jpg",
+		"2020/July/2020-07-15-1200.jpg",
+		"2020/March/2020-03-15-1200.jpg",
+		"2020/April/2020-04-15-1200.jpg",
+	} {
+		mustExist(t, filepath.Join(lib, filepath.FromSlash(want)))
+	}
+	if got := ses.countFiles(t, lib); got != 7 {
+		t.Errorf("library has %d photos, want exactly 7", got)
+	}
+}

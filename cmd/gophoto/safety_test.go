@@ -668,3 +668,41 @@ func TestGuessedPlacesAreNeitherSavedNorUsed(t *testing.T) {
 		t.Error(err)
 	}
 }
+
+func TestFilenameCountrySuffixes(t *testing.T) {
+	var locations *LocationDB
+	for _, tc := range []struct {
+		name, country, city string
+	}{
+		{"2020-02-15-salta-argentina.jpg", "argentina", "salta"},
+		{"2020-05-15-cusco-peru.jpg", "peru", "cusco"},
+		{"2020-06-15-whanganui-new-zealand.jpg", "new-zealand", "whanganui"},
+		{"2020-07-15-douglas-isle-of-man.jpg", "isle-of-man", "douglas"},
+		{"2020-09-15-funafuti-tuvalu.jpg", "tuvalu", "funafuti"},
+		{"2020-08-15-da-nang-viet-nam.jpg", "viet-nam", "da-nang"},
+		{"2020-08-15-seattle-us.jpg", "us", "seattle"},
+		{"2020-09-15-montevideo-uruguay-0123-edit.jpg", "uruguay", "montevideo"},
+		{"2020-04-15-amman-jordan.jpg", "jordan", "amman"},
+		{"2020-04-16-istanbul-turkey.jpg", "turkey", "istanbul"},
+		{"2020-04-17-fethiye-türkiye.jpg", "turkiye", "fethiye"},
+		{"2020-12-01-roast-turkey.jpg", "", ""},
+		{"2020-01-15-visit-with-jordan.jpg", "", ""},
+		{"2020-01-15-portrait-georgia.jpg", "", ""},
+		{"2020-01-15-portrait-chad.jpg", "", ""},
+		{"2020-01-15-join-us.jpg", "", ""},
+		{"2020-01-15-basketball-jersey.jpg", "", ""},
+		{"2020-01-15-new-jersey.jpg", "", ""},
+		{"2020-01-15-school-reunion.jpg", "", ""},
+		{"2020-01-15-rugby-guernsey.jpg", "", ""},
+		{"2020-01-15-mountain-hike-montserrat.jpg", "", ""},
+		{"2020-01-15-salta-argentinax.jpg", "", ""},
+		{"lakeside-tokelau.jpg", "", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			country, city, found := extractLocationFromFilename(tc.name, "2020", "01", locations.isKnownPlace)
+			if country != tc.country || city != tc.city || found != (tc.city != "") {
+				t.Errorf("got %q/%q (%v), want %q/%q", country, city, found, tc.country, tc.city)
+			}
+		})
+	}
+}

@@ -545,7 +545,7 @@ func (p *filenamePass) printSummary() {
 // "three red balloons") would otherwise each trigger an interactive prompt.
 //
 // The one exception is the explicit "...-<city>-<country>" naming convention,
-// where the trailing word is a recognised country.
+// where the final words form a recognised country name.
 func extractLocationFromFilename(filename, year, month string, known func(string) bool) (country, city string, found bool) {
 	name := strings.ToLower(strings.TrimSuffix(filename, filepath.Ext(filename)))
 	name = strings.Map(func(r rune) rune {
@@ -554,7 +554,10 @@ func extractLocationFromFilename(filename, year, month string, known func(string
 		}
 		return r
 	}, name)
-	words := locationCandidateWords(name)
+	fields := strings.FieldsFunc(name, func(r rune) bool {
+		return !unicode.IsLetter(r) && !unicode.IsDigit(r)
+	})
+	words := locationCandidateWords(fields, false)
 	if len(words) == 0 {
 		return "", "", false
 	}
@@ -563,28 +566,40 @@ func extractLocationFromFilename(filename, year, month string, known func(string
 		known = func(string) bool { return false }
 	}
 
-	// Explicit "<date>-...-<city>-<country>" naming: the trailing word is a
-	// recognised country. Only for date-prefixed names, so a folder like
-	// "Holiday Spain" is not read as city "holiday".
-	if n := len(words); n >= 2 && datePrefixRe.MatchString(name) && isLikelyCountryName(words[n-1]) {
-		country, before := words[n-1], words[:n-1]
-		if city := longestKnownRun(before, func(c string) bool {
-			return known(c) && !isLikelyCountryName(c) && (!everydayPlaceNames[c] || c == before[len(before)-1])
-		}); city != "" {
-			return country, city, true
-		}
-		// An unknown place: what is left once everyday words are gone. More
-		// than three words is a description ("three red balloons outside england").
-		var rest []string
-		for _, w := range before {
-			if !everydayWords[w] {
-				rest = append(rest, w)
+	// Only date-prefixed names may use an explicit country suffix, so a
+	// folder like "Holiday Spain" is not read as city "holiday".
+	if datePrefixRe.MatchString(name) {
+		if country, before := filenameCountrySuffix(fields); country != "" {
+			ambiguous := isAmbiguousFilenameCountry(country)
+			if city := longestKnownRun(before, func(c string) bool {
+				if !known(c) || (everydayPlaceNames[c] && c != before[len(before)-1]) {
+					return false
+				}
+				if !ambiguous && !isLikelyCountryName(c) {
+					return true
+				}
+				// Confirm a plausible city for ambiguous country names. This
+				// also permits a known city whose name is a country.
+				actual, found := offlineCountryForCity(c)
+				return found && canonicalCountry(actual) == canonicalCountry(country)
+			}); city != "" {
+				return country, city, true
+			}
+			if !ambiguous {
+				// An unknown place: what is left once everyday words are gone.
+				// More than three words is likely a description.
+				var rest []string
+				for _, w := range before {
+					if isPlaceWord(w) && !everydayWords[w] {
+						rest = append(rest, w)
+					}
+				}
+				if len(rest) >= 1 && len(rest) <= 3 {
+					return country, strings.Join(rest, "-"), true
+				}
+				return "", "", false
 			}
 		}
-		if len(rest) >= 1 && len(rest) <= 3 {
-			return country, strings.Join(rest, "-"), true
-		}
-		return "", "", false
 	}
 
 	// "a nice sunset" is not Nice: such a name must be all there is.
@@ -633,6 +648,8 @@ var everydayPlaceNames = map[string]bool{
 	"phoenix": true, "adelaide": true, "sydney": true, "santiago": true,
 	"valencia": true, "chester": true, "victoria": true, "charlotte": true,
 	"georgia": true, "chelsea": true, "bath": true, "reading": true,
+	"chad": true, "guernsey": true, "jersey": true, "jordan": true,
+	"montserrat": true, "reunion": true, "turkey": true,
 }
 
 // everydayWords are words that are never the place in "<words> <country>".
@@ -652,21 +669,22 @@ var everydayWords = map[string]bool{
 // datePrefixRe matches names starting with a YYYY-MM-DD or YYYYMMDD date.
 var datePrefixRe = regexp.MustCompile(`^\d{4}-?\d{2}-?\d{2}`)
 
-// locationCandidateWords splits a name into the words that could be part of a
-// place name: letters only (anything containing a digit is a camera name,
-// counter or date), longer than two characters, and not a date or photo term.
-func locationCandidateWords(name string) []string {
-	fields := strings.FieldsFunc(name, func(r rune) bool {
-		return !unicode.IsLetter(r) && !unicode.IsDigit(r)
-	})
+// locationCandidateWords filters the words that could be part of a place
+// name. Keep small words only when looking for a known city before an
+// explicit country, so "da-nang-viet-nam" is not read as city "nang".
+func locationCandidateWords(fields []string, keepShort bool) []string {
 	var words []string
 	for _, w := range fields {
-		if isDateRelatedWord(w) || !isLikelyLocationName(w) {
-			continue
+		if isPlaceWord(w) || (keepShort && utf8.RuneCountInString(w) <= 2 &&
+			strings.IndexFunc(w, func(r rune) bool { return !unicode.IsLetter(r) }) < 0) {
+			words = append(words, w)
 		}
-		words = append(words, w)
 	}
 	return words
+}
+
+func isPlaceWord(word string) bool {
+	return !isDateRelatedWord(word) && isLikelyLocationName(word)
 }
 
 // extractLocationFromPath tries the filename first, then falls back to the
@@ -691,18 +709,6 @@ func isDateRelatedWord(word string) bool {
 		"weekend": true, "week": true, "day": true, "night": true, "morning": true, "afternoon": true, "evening": true,
 	}
 	return dateWords[strings.ToLower(word)]
-}
-
-// isLikelyCountryName checks if a word looks like a country name
-func isLikelyCountryName(word string) bool {
-	// Very basic heuristics - in practice you might want a more comprehensive list
-	commonCountries := map[string]bool{
-		"usa": true, "uk": true, "france": true, "spain": true, "italy": true,
-		"germany": true, "canada": true, "australia": true, "japan": true,
-		"china": true, "india": true, "brazil": true, "mexico": true,
-		"england": true, "scotland": true, "wales": true, "ireland": true,
-	}
-	return commonCountries[strings.ToLower(word)]
 }
 
 // isLikelyLocationName checks if a word looks like a location name
