@@ -29,9 +29,9 @@ type DeferredPromptJob struct {
 	DryRun         bool
 }
 
-// verbosef prints diagnostic detail only when not in quietMode.
+// verbosef prints diagnostic detail only when not in quietMode or brief.
 func (ses *session) verbosef(format string, args ...interface{}) {
-	if !ses.quietMode {
+	if !ses.quietMode && !ses.brief {
 		outf(format, args...)
 	}
 }

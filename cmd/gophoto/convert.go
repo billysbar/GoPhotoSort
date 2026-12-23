@@ -149,6 +149,8 @@ func (ses *session) processConvert(sourcePath, destPath string, workers int, dry
 		}
 		defer stopLog()
 	}
+	ses.brief = true
+	defer func() { ses.brief = false }()
 	ses.activeHeicConverter = kind
 	outf("🔧 Using converter: %s\n", kind)
 
@@ -201,7 +203,7 @@ func (ses *session) processConvert(sourcePath, destPath string, workers int, dry
 	if !runDedupe {
 		return jobErr
 	}
-	err = ses.removeNewDuplicates(destPath, plan.jobs, workers, dryRun)
+	err = ses.removeNewDuplicates(destPath, plan.jobs, workers, dryRun, showProgress)
 	var ff *fileFailures
 	if err != nil && !errors.As(err, &ff) {
 		return err
@@ -419,18 +421,17 @@ func (p *mirrorPlan) addJob(f sourceFile, desired string) error {
 
 // removeNewDuplicates removes files that jobs wrote and that dest already had
 // elsewhere, then empty folders. A preview wrote nothing, so it only says so.
-func (ses *session) removeNewDuplicates(dest string, jobs []WorkJob, workers int, dryRun bool) error {
+func (ses *session) removeNewDuplicates(dest string, jobs []WorkJob, workers int, dryRun, showProgress bool) error {
 	if dryRun {
 		outf("\n🧹 New files that are already elsewhere in %s would be removed after conversion (skipped in preview)\n", dest)
 		return nil
 	}
-	outf("\n🧹 Checking the new files for duplicates in %s\n", dest)
 	written := map[string]bool{}
 	for _, j := range jobs {
 		written[filepath.Clean(j.DestPath)] = true
 	}
 	added := func(path string) bool { return written[filepath.Clean(path)] }
-	err := ses.processCleanWithConfirm(dest, false, false, workers, true, false, added, nil)
+	err := ses.processCleanWithConfirm(dest, false, false, workers, showProgress, false, added, nil)
 	var ff *fileFailures
 	if err != nil && !errors.As(err, &ff) {
 		return fmt.Errorf("dedupe pass failed: %w", err)

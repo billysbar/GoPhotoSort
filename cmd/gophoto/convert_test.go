@@ -92,6 +92,64 @@ func TestConvertDoesntMentionVideoFiles(t *testing.T) {
 	}
 }
 
+// convert says what it did in a few lines, and names any copy it takes away.
+func TestConvertOutputIsBrief(t *testing.T) {
+	useTrashFolder(t)
+	ses := newSession()
+	src, dest := t.TempDir(), filepath.Join(t.TempDir(), "out")
+	mustWrite(t, filepath.Join(src, "a.jpg"), "one photo")
+	run := func() string {
+		return captureStdout(t, func() {
+			if err := ses.runConvertCmd([]string{src, dest, "--no-progress"}); err != nil {
+				t.Errorf("convert: %v", err)
+			}
+		})
+	}
+	first := run()
+	if !strings.Contains(first, "✅ 1 of 1 files done") {
+		t.Errorf("no result in:\n%s", first)
+	}
+	again := run()
+	// Moved in the source, so its copy is new but dest has it elsewhere.
+	if err := os.Rename(filepath.Join(src, "a.jpg"), filepath.Join(src, "b.jpg")); err != nil {
+		t.Fatal(err)
+	}
+	moved := run()
+	if !strings.Contains(moved, "Removed: ") || !strings.Contains(moved, "Removed 1 of 1 duplicate files") {
+		t.Errorf("didn't say which duplicate it removed:\n%s", moved)
+	}
+	for _, out := range []string{first, again, moved} {
+		if n := strings.Count(out, "\n"); n > 8 {
+			t.Errorf("%d lines of output, want at most 8:\n%s", n, out)
+		}
+		for _, noise := range []string{"Phase", "Clean Mode", "Processing Summary"} {
+			if strings.Contains(out, noise) {
+				t.Errorf("output has %q:\n%s", noise, out)
+			}
+		}
+	}
+}
+
+// Files deleted with --permanent can't come back, so undo isn't offered.
+func TestUndoOnlyOfferedWhenItCanHelp(t *testing.T) {
+	useTrashFolder(t)
+	for _, permanent := range []bool{false, true} {
+		ses := newSession()
+		ses.permanentDelete = permanent
+		dir := t.TempDir()
+		mustWrite(t, filepath.Join(dir, "a.jpg"), "same")
+		mustWrite(t, filepath.Join(dir, "b.jpg"), "same")
+		out := captureStdout(t, func() {
+			if err := ses.runDedupeCmd([]string{dir, "--yes"}); err != nil {
+				t.Errorf("dedupe: %v", err)
+			}
+		})
+		if offered := strings.Contains(out, "gophoto undo"); offered == permanent {
+			t.Errorf("permanent = %v: undo offered = %v", permanent, offered)
+		}
+	}
+}
+
 func TestIsHeicFile(t *testing.T) {
 	heic := []string{"/a/IMG_1.heic", "photo.HEIC", "clip.heif", "X.HEIF"}
 	for _, p := range heic {

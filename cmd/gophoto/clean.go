@@ -48,6 +48,13 @@ type DuplicateGroup struct {
 	Files []DuplicateFile
 }
 
+// dedupeStepf prints a step of the duplicate check, unless the session is brief.
+func (ses *session) dedupeStepf(format string, args ...any) {
+	if !ses.brief {
+		outf(format, args...)
+	}
+}
+
 // processClean finds and removes duplicate files under targetPath, a folder made
 // by convert. Edit files stay put there: the next convert would copy them again.
 func (ses *session) processClean(targetPath string, dryRun bool, verbose bool, workers int, showProgress bool) error {
@@ -71,7 +78,9 @@ func (ses *session) processCleanWithConfirm(targetPath string, dryRun bool, verb
 	if dryRun {
 		outln("🔍 DRY RUN MODE - No files will be deleted")
 	}
-	outln()
+	if !ses.brief {
+		outln()
+	}
 
 	// Find duplicate files with concurrent workers
 	duplicateGroups, err := ses.findDuplicateFiles(targetPath, verbose, workers, showProgress, added)
@@ -92,13 +101,16 @@ func (ses *session) processCleanWithConfirm(targetPath string, dryRun bool, verb
 		if scanErr != nil {
 			outln("⚠️  No duplicates found among the files that could be read.")
 		} else {
-			outln("✅ No duplicate files found!")
+			ses.dedupeStepf("✅ No duplicate files found!\n")
 		}
 		return scanErr
 	}
 
-	// Report all duplicates (normal mode)
-	reportDuplicates(duplicateGroups, verbose)
+	if ses.brief {
+		verbose = true // name each removed file, in place of the report
+	} else {
+		reportDuplicates(duplicateGroups, verbose)
+	}
 
 	if !dryRun && confirm != nil && !confirm(duplicateGroups) {
 		outln("❌ No files were removed.")
@@ -266,7 +278,7 @@ func (ses *session) hashFilesConcurrently(files []FileInfo, workers int, showPro
 // directory. With added, only duplicates of files it reports true for count; see
 // keepExisting.
 func (ses *session) findDuplicateFiles(baseDir string, verbose bool, workers int, showProgress bool, added func(path string) bool) ([]DuplicateGroup, error) {
-	outf("🔍 Phase 1: Scanning files and collecting metadata...\n")
+	ses.dedupeStepf("🔍 Phase 1: Scanning files and collecting metadata...\n")
 
 	// Phase 1: Collect all files with size metadata (fast)
 	var allFiles []FileInfo
@@ -303,11 +315,11 @@ func (ses *session) findDuplicateFiles(baseDir string, verbose bool, workers int
 	walked.print()
 
 	if len(allFiles) == 0 {
-		outf("📊 No media files found.\n")
+		ses.dedupeStepf("📊 No media files found.\n")
 		return nil, walked.unreadable.errOrNil()
 	}
 
-	outf("📊 Found %d media files.\n", len(allFiles))
+	ses.dedupeStepf("📊 Found %d media files.\n", len(allFiles))
 
 	// Phase 2: only files of the same size can be identical, so hash only those.
 	var filesToHash []FileInfo
@@ -317,14 +329,14 @@ func (ses *session) findDuplicateFiles(baseDir string, verbose bool, workers int
 		}
 	}
 	if skippedFiles := len(allFiles) - len(filesToHash); skippedFiles > 0 {
-		outf("⚡ Skipping %d files that can't be duplicates, going by their size.\n", skippedFiles)
+		ses.dedupeStepf("⚡ Skipping %d files that can't be duplicates, going by their size.\n", skippedFiles)
 	}
 	if len(filesToHash) == 0 {
-		outf("✅ No files of the same size, so no duplicates.\n")
+		ses.dedupeStepf("✅ No files of the same size, so no duplicates.\n")
 		return nil, walked.unreadable.errOrNil()
 	}
 
-	outf("🔍 Phase 2: Hashing %d files with %d workers...\n", len(filesToHash), workers)
+	ses.dedupeStepf("🔍 Phase 2: Hashing %d files with %d workers...\n", len(filesToHash), workers)
 
 	// Phase 3: Hash files concurrently using worker pool
 	hashMap, hashErr := ses.hashFilesConcurrently(filesToHash, workers, showProgress, verbose)
@@ -333,7 +345,7 @@ func (ses *session) findDuplicateFiles(baseDir string, verbose bool, workers int
 	for _, same := range hashMap {
 		hashed += len(same)
 	}
-	outf("📊 Hashed %d files.\n", hashed)
+	ses.dedupeStepf("📊 Hashed %d files.\n", hashed)
 
 	// Find groups with more than one file (duplicates)
 	var duplicateGroups []DuplicateGroup
@@ -366,7 +378,7 @@ func (ses *session) findDuplicateFiles(baseDir string, verbose bool, workers int
 	})
 
 	if len(duplicateGroups) > 0 {
-		outf("⚠️  Found %d duplicate groups containing %d files.\n",
+		ses.dedupeStepf("⚠️  Found %d duplicate groups containing %d files.\n",
 			len(duplicateGroups), duplicateCount)
 	}
 
@@ -447,7 +459,7 @@ func (ses *session) removeDuplicateFiles(root string, duplicateGroups []Duplicat
 		return nil
 	}
 
-	if !dryRun {
+	if !dryRun && !ses.brief {
 		outf("\n🗑️  Removing duplicate files (keeping the best-placed copy)...\n")
 	}
 
@@ -547,7 +559,9 @@ func (ses *session) removeDuplicateFiles(root string, duplicateGroups []Duplicat
 		set.release(ses)
 	}
 
-	outln()
+	if !ses.brief {
+		outln()
+	}
 	if interrupted {
 		outf("🛑 Interrupted — stopped after removing %d duplicate files (%s).\n",
 			totalRemoved, ses.discardDestination(root))

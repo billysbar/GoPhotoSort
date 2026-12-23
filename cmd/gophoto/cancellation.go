@@ -136,7 +136,21 @@ func (ses *session) printPoolSummary(results []WorkResult, progress *ProgressTra
 	}
 
 	// The sort pipeline prints one combined summary instead (see quietMode).
-	if !ses.quietMode {
+	switch {
+	case ses.quietMode:
+	case ses.brief:
+		took := elapsed.Round(time.Second)
+		switch {
+		case cancelled:
+			outf("🛑 Stopped: %d of %d files done\n", completed-failed, total)
+		case failed > 0:
+			outf("⚠️  %d of %d files done in %v, %d failed\n", completed-failed, total, took, failed)
+		case len(results) > 0 && results[0].Job.DryRun:
+			outf("🔍 Preview: nothing was written\n")
+		default:
+			outf("✅ %d of %d files done in %v\n", completed-failed, total, took)
+		}
+	default:
 		outf("\n📊 Processing Summary:\n")
 
 		if cancelled {

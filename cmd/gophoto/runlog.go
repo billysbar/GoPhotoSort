@@ -43,6 +43,7 @@ type changeLog struct {
 	command string
 	file    *os.File
 	csv     *csv.Writer
+	canUndo bool // something other than a permanent deletion was logged
 	failed  bool // a warning has been shown; nothing more is written
 }
 
@@ -108,6 +109,7 @@ func (l *changeLog) add(action, from, to string) {
 	err := l.open()
 	if err == nil {
 		err = l.write(action, from, to, size, modified)
+		l.canUndo = l.canUndo || action != logDeleted
 	}
 	if err != nil {
 		l.failed = true
@@ -160,6 +162,9 @@ func (l *changeLog) close() {
 	err := errors.Join(l.file.Sync(), l.file.Close())
 	if err != nil && !l.failed {
 		outf("⚠️  The log of changes may be incomplete: %v\n", err)
+	}
+	if !l.canUndo {
+		return
 	}
 	outf("📝 To reverse this: %s undo %q\n", appName, l.root)
 }

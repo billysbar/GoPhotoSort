@@ -32,6 +32,9 @@ type session struct {
 	// diagnostics and summary blocks so that runSort can print a single
 	// combined summary instead.
 	quietMode bool
+	// brief (convert) leaves out how the work is done: each step prints only its
+	// result, and what was removed or went wrong.
+	brief bool
 	// helpRequested is set when the user asked for help, so usage goes to stdout
 	// (and can be piped to a pager); usage printed for a mistake goes to stderr.
 	helpRequested bool
