@@ -1,0 +1,53 @@
+---
+title: GoPhotoSort – sort photos into folders by location and date
+description: Free command-line photo organizer for Mac and Linux. Sorts photos into year, country and city folders, removes duplicates and converts HEIC to JPG.
+---
+  <h1>GoPhotoSort</h1>
+  <p class="lead">Sort a messy folder of photos and videos into <strong>year, country and city folders</strong>, using the location and date stored in each one.</p>
+  <a class="button" href="#install">Install</a>
+  <div class="meta">Free and open source (MIT) · a command-line tool for macOS and Linux</div>
+
+  <p class="demo"><img src="demo/demo.gif" alt="GoPhotoSort in a terminal: it asks for a folder of photos and a library folder, shows a preview, then sorts the photos into country and city folders" width="1100" height="720"></p>
+
+  <h2>What you get</h2>
+<pre><code>Library/
+├── 2025/
+│   ├── spain/palma/2025-09-02-1430-palma.HEIC
+│   └── united-kingdom/london/2025-08-15-1812-london.HEIC
+├── 2018/October/2018-10-10-0000.JPG     ← no location: sorted by date
+├── VIDEO-FILES/2025/spain/palma/2025-09-02-1430-palma.MOV
+├── screenshots/IMG_0533.PNG
+└── NO-GPS/                              ← no location or date: for you to check
+</code></pre>
+
+  <h2>Why GoPhotoSort</h2>
+  <ul>
+    <li><strong>Works without GPS too.</strong> If a photo has no location, it looks for a place in the filename, then at photos taken around the same time, then uses the date.</li>
+    <li><strong>Preview first.</strong> <code>--preview</code> shows where every photo would go, and changes nothing.</li>
+    <li><strong>Undo.</strong> Sorting moves and renames your files. <code>gophoto undo</code> puts them back under their old names.</li>
+    <li><strong>Removes duplicates.</strong> Exact copies among the photos you add go to the Trash, so you can get them back.</li>
+    <li><strong>Converts HEIC to JPG.</strong> Make a JPG copy of a folder for a digital photo frame, and leave the originals alone.</li>
+    <li><strong>Private.</strong> Your photos are never uploaded. To name a place that isn't in its built-in list, it sends only rounded coordinates to OpenStreetMap, and <code>--offline</code> turns that off.</li>
+  </ul>
+
+  <h2 id="install">Install</h2>
+  <p>With <a href="https://brew.sh">Homebrew</a>:</p>
+  <pre><code>brew install --cask billysbar/tap/gophoto</code></pre>
+  <p>This also installs exiftool, which reads the location and date in each photo. There are also <a href="https://github.com/billysbar/GoPhotoSort/releases/latest">downloads</a> and <a href="https://github.com/billysbar/GoPhotoSort#install">other ways to install it</a>.</p>
+  <p>Back up your photos, then run this and answer its questions:</p>
+  <pre><code>gophoto</code></pre>
+
+  <h2>Guides</h2>
+  <ul>
+    <li><a href="GETTING-STARTED.html">Getting started</a>, if you've never used the Terminal</li>
+    <li><a href="guides/sort-photos-into-folders-by-location.html">Sort photos into folders by location</a></li>
+    <li><a href="guides/heic-to-jpg-digital-photo-frame.html">Convert HEIC photos to JPG for a digital photo frame</a></li>
+    <li><a href="REFERENCE.html">Every command and option</a></li>
+  </ul>
+
+  <h2>More apps by the same developer</h2>
+  <ul>
+    <li><a href="https://billysbar.github.io/GoTodo/"><strong>GoTodo</strong></a>: a fast to-do list in the macOS menu bar. Open source.</li>
+    <li><a href="https://billysbar.github.io/GoMeet/"><strong>GoMeet</strong></a>: today's meetings in the menu bar, with alerts before each one. Open source.</li>
+    <li><a href="https://usegonogo.com/"><strong>GoNoGo</strong></a>: a free Chrome and Edge extension that flags hotel listings that allow pets, so you can avoid them. Closed source.</li>
+  </ul>

@@ -1,0 +1,35 @@
+# The website, https://billysbar.github.io/GoPhotoSort/. GitHub Pages builds it from
+# this folder. The guides are the same files that people read on GitHub, so their
+# titles and descriptions for search engines are set here, not in the files.
+title: GoPhotoSort
+url: https://billysbar.github.io
+baseurl: /GoPhotoSort
+plugins:
+  - jekyll-sitemap
+  - jekyll-relative-links
+  - jekyll-optional-front-matter
+optional_front_matter:
+  remove_originals: true
+exclude:
+  - ARCHITECTURE.md
+  - demo/demo.tape
+  - demo/mkphotos.go
+defaults:
+  - scope: { path: "", type: pages }
+    values: { layout: default }
+  - scope: { path: GETTING-STARTED.md }
+    values:
+      title: Getting started with GoPhotoSort, step by step
+      description: Install GoPhotoSort on a Mac or Linux and sort your first folder of photos. For people who have never used the Terminal.
+  - scope: { path: REFERENCE.md }
+    values:
+      title: GoPhotoSort command reference
+      description: Every GoPhotoSort command and option, how each photo is placed, and how to fix common problems.
+  - scope: { path: guides/sort-photos-into-folders-by-location.md }
+    values:
+      title: How to sort photos into folders by location (Mac and Linux)
+      description: Sort a folder of photos and videos into year, country and city folders, using the GPS location stored in each photo. Free, and nothing is uploaded.
+  - scope: { path: guides/heic-to-jpg-digital-photo-frame.md }
+    values:
+      title: How to convert a folder of HEIC photos to JPG for a digital photo frame
+      description: Convert a whole folder of iPhone HEIC photos to JPG at once on a Mac or Linux, keeping their full size, dates and location. Free.

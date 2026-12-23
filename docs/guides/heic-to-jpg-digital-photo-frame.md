@@ -4,7 +4,7 @@ iPhones save photos as HEIC, and many digital photo frames only show JPG. The
 frame then skips those photos or says the format isn't supported.
 
 This guide converts a whole folder at once, on a Mac or Linux, with
-[GoPhotoSort](../../README.md), a free command-line photo organizer. The JPGs go in a
+[GoPhotoSort](https://github.com/billysbar/GoPhotoSort), a free command-line photo organizer. The JPGs go in a
 new folder. They keep their full size, the date they were taken and their
 location, and your original photos aren't changed.
 

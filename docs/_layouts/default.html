@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{%- assign link = page.url | replace: 'index.html', '' | absolute_url %}
+<title>{{ page.title | escape }}</title>
+<meta name="description" content="{{ page.description | escape }}">
+<link rel="canonical" href="{{ link }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GoPhotoSort">
+<meta property="og:title" content="{{ page.title | escape }}">
+<meta property="og:description" content="{{ page.description | escape }}">
+<meta property="og:url" content="{{ link }}">
+<meta property="og:image" content="{{ '/site/social-preview.png' | absolute_url }}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="{{ '/site/style.css' | relative_url }}">
+</head>
+<body>
+<main>
+{% if page.url != '/' and page.url != '/index.html' %}  <nav><a href="{{ '/' | relative_url }}">← GoPhotoSort</a></nav>
+{% endif %}{{ content }}
+  <footer>
+    <a href="https://github.com/billysbar/GoPhotoSort">Source on GitHub</a> · <a href="https://github.com/billysbar/GoPhotoSort/issues">Report a problem</a> · MIT licence © 2026 Alan Dodson
+  </footer>
+</main>
+</body>
+</html>

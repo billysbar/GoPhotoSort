@@ -4,7 +4,7 @@ Phones save the place where each photo was taken inside the file, as GPS
 coordinates. This guide uses them to sort a folder of photos and videos into
 folders by year, country and city.
 
-It uses [GoPhotoSort](../../README.md), a free command-line photo organizer. It
+It uses [GoPhotoSort](https://github.com/billysbar/GoPhotoSort), a free command-line photo organizer. It
 turns a folder like this:
 
 ```
