@@ -1,11 +1,11 @@
-# Getting Started with GoPhoto
+# Getting Started with GoPhotoSort
 
 This guide assumes you have never used the Terminal before. It takes about ten
 minutes.
 
 ## What it does
 
-You give GoPhoto a folder full of jumbled photos and videos, such as a
+You give GoPhotoSort a folder full of jumbled photos and videos, such as a
 phone backup, a camera memory card or an old "Photos" folder. It **moves** them
 into a tidy library arranged by **year → country → city**:
 
@@ -29,7 +29,7 @@ photos taken around the same day, and finally uses just the date.
 
 ## ⚠️ Two important things first
 
-1. **Back up your photos.** GoPhoto *moves* your files (it does not copy
+1. **Back up your photos.** GoPhotoSort *moves* your files (it does not copy
    them), and moves duplicate copies to the Trash. Copy your photos to a
    second drive before your first run.
 2. **Always preview first.** Add `--preview` to a command and it shows what it
@@ -44,13 +44,13 @@ photos taken around the same day, and finally uses just the date.
 1. Open **Terminal**: press `⌘ Space`, type *Terminal* and press Enter.
 2. Install **Homebrew**, a free tool for installing programs, by following the
    one-line instructions at <https://brew.sh>. Skip this if you already have it.
-3. Install **exiftool**, which GoPhoto uses to read the dates and
+3. Install **exiftool**, which GoPhotoSort uses to read the dates and
    locations inside photos. Paste this and press Enter:
    ```
    brew install exiftool
    ```
-4. Download GoPhoto from the
-   [Releases page](https://github.com/billysbar/GoPhoto/releases). Pick the
+4. Download GoPhotoSort (its command is `gophoto`) from the
+   [Releases page](https://github.com/billysbar/GoPhotoSort/releases). Pick the
    file ending in `darwin_arm64.tar.gz` for Apple Silicon (M1/M2/M3/M4) Macs, or
    `darwin_amd64.tar.gz` for older Intel Macs.
 5. Double-click the downloaded file to unpack it. Then, in Terminal, run these
@@ -158,7 +158,7 @@ photos go into `NO-GPS/` instead.
 
 **What's in the `NO-GPS` folder?**
 It's a waiting area. Photos without a GPS location go there first, and then
-GoPhoto tries to work out where they belong. For example:
+GoPhotoSort tries to work out where they belong. For example:
 
 - Your phone took a photo in Barcelona at 2:00 pm. Your camera, which has no
   GPS, took `DSCF1234.jpg` at 2:20 pm. The camera photo waits in `NO-GPS`, then
@@ -170,13 +170,13 @@ Don't worry if you see lots of files there while it's running. When it has
 finished, sort whatever is left by hand.
 
 **My photos are in the Apple Photos app. Can it sort those?**
-Not directly. GoPhoto stays out of the Photos library, because moving files out
+Not directly. GoPhotoSort stays out of the Photos library, because moving files out
 of it would break it. In Photos, select the pictures and choose
 *File → Export*, then sort the folder you exported to.
 
 **Why are my screenshots in a separate folder?**
 They aren't photos of a place, so they would clutter your trips. iPhones and
-iPads mark screenshots inside the file, and GoPhoto moves those to
+iPads mark screenshots inside the file, and GoPhotoSort moves those to
 `screenshots/` without renaming them. For example, `IMG_0533.PNG` becomes
 `screenshots/IMG_0533.PNG`. Screenshots from other devices don't have the mark,
 so they are sorted like ordinary photos.

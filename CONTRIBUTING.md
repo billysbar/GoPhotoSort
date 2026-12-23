@@ -7,7 +7,7 @@ Issues and pull requests are welcome.
 Requirements: Go 1.27.5+ and `exiftool` (the end-to-end tests skip without it).
 
 ```bash
-go build -o gophoto .
+go build ./cmd/gophoto
 go vet ./...
 go test -race ./...
 ```

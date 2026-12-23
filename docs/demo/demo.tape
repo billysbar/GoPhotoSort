@@ -19,7 +19,7 @@ Set TypingSpeed 60ms
 Set Theme "Catppuccin Mocha"
 
 Hide
-Type "rm -rf /tmp/gophoto-demo && go build -o /tmp/gophoto-demo/bin/gophoto . && go run docs/demo/mkphotos.go /tmp/gophoto-demo/Photos" Enter
+Type "rm -rf /tmp/gophoto-demo && go build -o /tmp/gophoto-demo/bin/gophoto ./cmd/gophoto && go run docs/demo/mkphotos.go /tmp/gophoto-demo/Photos" Enter
 Type "export PATH=/tmp/gophoto-demo/bin:$PATH GOPHOTO_OFFLINE=1 GOPHOTO_LOCATIONS_DB=/tmp/gophoto-demo/locations.json PS1='$ ' && cd /tmp/gophoto-demo && clear" Enter
 Sleep 3s
 Show

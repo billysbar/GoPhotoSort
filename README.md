@@ -1,9 +1,11 @@
-# GoPhoto
+# GoPhotoSort
 
-[![test](https://github.com/billysbar/GoPhoto/actions/workflows/test.yml/badge.svg)](https://github.com/billysbar/GoPhoto/actions/workflows/test.yml)
+[![test](https://github.com/billysbar/GoPhotoSort/actions/workflows/test.yml/badge.svg)](https://github.com/billysbar/GoPhotoSort/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **A command-line photo organizer that sorts photos and videos into folders by location and date.**
+
+![GoPhotoSort sorting a folder of photos in guided mode](docs/demo/demo.gif)
 
 Point it at a phone backup, a camera card or an old "Photos" folder and it builds:
 
@@ -97,8 +99,6 @@ library and similar packages are skipped, as are hidden folders and symbolic
 links. To sort photos that are inside Apple Photos, export them to a folder
 first (*File → Export*).
 
-![GoPhoto sorting a folder of photos in guided mode](docs/demo/demo.gif)
-
 > **New to the command line?** Read the [Getting Started guide](docs/GETTING-STARTED.md).
 
 ## ⚠️ Before you start
@@ -121,16 +121,16 @@ You need [exiftool](https://exiftool.org) (`brew install exiftool` on macOS,
 `sudo apt install libimage-exiftool-perl` on Debian/Ubuntu).
 
 - **Download** a binary for macOS or Linux from the
-  [Releases page](https://github.com/billysbar/GoPhoto/releases), unpack it and
+  [Releases page](https://github.com/billysbar/GoPhotoSort/releases), unpack it and
   move `gophoto` somewhere on your `PATH` (e.g. `/usr/local/bin`). On macOS,
   clear the download quarantine once: `xattr -c gophoto`.
 
   To check first that GitHub built the download from this repository's code,
   use the [GitHub CLI](https://cli.github.com) (`gh auth login` once):
-  `gh attestation verify gophoto_*.tar.gz --repo billysbar/GoPhoto`
-- **With Go 1.27.5+:** `go install github.com/billysbar/gophoto@latest`
+  `gh attestation verify gophoto_*.tar.gz --repo billysbar/GoPhotoSort`
+- **With Go 1.27.5+:** `go install github.com/billysbar/gophotosort/cmd/gophoto@latest`
 
-Check it works: `gophoto --version`
+The command is called `gophoto`. Check it works: `gophoto --version`
 
 ## Use
 
@@ -182,7 +182,8 @@ gophoto convert ~/Pictures/Library/2024/japan ~/Pictures/Frame
 | `kyoto/2024-04-06-1722-kyoto.HEIC` | `kyoto/2024-04-06-1722-kyoto.jpg` (converted) |
 | `kyoto/2024-04-06-1038-kyoto.jpg` | `kyoto/2024-04-06-1038-kyoto.jpg` (copied) |
 
-Then copy `Frame` to the frame's memory card or USB stick.
+Then copy `Frame` to the frame's memory card or USB stick. For each step in detail,
+see [how to convert HEIC to JPG for a digital photo frame](docs/guides/heic-to-jpg-digital-photo-frame.md).
 
 - **Pick one trip or year**, as above. Converting the whole library also copies
   its videos and every other file.
@@ -195,7 +196,7 @@ Then copy `Frame` to the frame's memory card or USB stick.
 ## Privacy
 
 No photos are ever uploaded. To turn GPS coordinates into a place name,
-GoPhoto first checks a built-in list of about 200 cities. If that doesn't
+GoPhotoSort first checks a built-in list of about 200 cities. If that doesn't
 match, it asks [OpenStreetMap Nominatim](https://nominatim.org), sending only the
 coordinates, rounded to about 110 m, at most once per second. `sort` tells you
 this once, before the first run that could look anything up.
@@ -235,6 +236,7 @@ files are checked first, because other programs use those extensions too.
 ## More
 
 - [Getting Started](docs/GETTING-STARTED.md): step-by-step guide for beginners
+- [Convert HEIC to JPG for a digital photo frame](docs/guides/heic-to-jpg-digital-photo-frame.md)
 - [Command reference](docs/REFERENCE.md): every command and flag, and how sorting works
 - [Architecture](docs/ARCHITECTURE.md): how the code is organised
 - [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)

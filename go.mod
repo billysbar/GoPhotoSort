@@ -1,4 +1,3 @@
-// Lower-case, unlike the repository name, so "go install" names the program gophoto.
-module github.com/billysbar/gophoto
+module github.com/billysbar/gophotosort
 
 go 1.27.5

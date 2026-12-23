@@ -10,7 +10,7 @@ import (
 const appName = "gophoto"
 
 // repoURL is the project home, used in the geocoder User-Agent and help text.
-const repoURL = "https://github.com/billysbar/GoPhoto"
+const repoURL = "https://github.com/billysbar/GoPhotoSort"
 
 // version is set at build time: go build -ldflags "-X main.version=v1.2.3".
 var version = "dev"

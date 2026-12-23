@@ -2,7 +2,7 @@
 
 // mkphotos writes a folder of small generated JPEGs for the README demo.
 // It makes plain gradients (no real photos), then exiftool adds the GPS
-// positions and capture dates that GoPhoto sorts by.
+// positions and capture dates that GoPhotoSort sorts by.
 //
 //	go run docs/demo/mkphotos.go <folder>
 package main

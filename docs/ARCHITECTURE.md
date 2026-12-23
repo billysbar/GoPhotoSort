@@ -1,6 +1,6 @@
 # Architecture
 
-GoPhoto is a single Go `package main` with no third-party Go dependencies.
+GoPhotoSort is a single Go `package main`, in `cmd/gophoto`, with no third-party Go dependencies.
 It shells out to `exiftool` (metadata) and to `sips` or ImageMagick (HEIC
 conversion).
 
@@ -33,6 +33,8 @@ run. Ctrl+C finishes the current file and then stops (`fsops.go`,
 `cancellation.go`).
 
 ## Source map
+
+All of these are in `cmd/gophoto`.
 
 | Area | Files |
 |------|-------|

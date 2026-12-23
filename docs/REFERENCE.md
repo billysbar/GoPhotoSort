@@ -63,7 +63,7 @@ Moves every photo and video out of `<source>` into `<library>`.
    names, such as `2019-05-01-milton-keynes-england.jpg`, are asked about once, and
    your answer is remembered. Ordinary words are ignored:
    `2019-05-01-summer holiday spain.jpg` has no place, so it goes by date.
-   A name in GoPhoto's own format (`2024-04-08-1205-kyoto.jpg`) may hold a
+   A name in GoPhotoSort's own format (`2024-04-08-1205-kyoto.jpg`) may hold a
    guess from an earlier run. If a GPS photo was taken within two hours on the
    same day, the file is left for step 3 instead.
 3. **Date match**: a file dated within ±3 days of photos already in the library
@@ -95,7 +95,7 @@ files without GPS are placed like this:
 |------|-------|---------|-----|
 | `IMG_1.jpg` | 07:00 | Paris | closest in time to 07:15 |
 | `IMG_2.jpg` | 13:00 | Lyon | closest in time to 09:46 |
-| `2024-06-01-1300-paris.jpg` | 13:00 | Paris | the name is GoPhoto's own, but no GPS photo is within two hours, so it is kept |
+| `2024-06-01-1300-paris.jpg` | 13:00 | Paris | the name is GoPhotoSort's own, but no GPS photo is within two hours, so it is kept |
 | `2024-06-01-1000-paris.jpg` | 10:00 | Lyon | a GPS photo from 09:46 outweighs the earlier guess |
 | `IMG_3.jpg` | no date | stays in `NO-GPS/` | nothing to go on |
 
@@ -286,7 +286,7 @@ conversions from `dedupe --heic-pairs`, and stale copies from
   `Library/.gophoto-trash/2026-12-18-104500/2024/spain/palma/…`.
   For `sort`, the folder is in the library; source files that were already
   there keep just their name (with `-1`, `-2`, … if two share one).
-  GoPhoto ignores this folder and never empties it, so it grows with every run
+  GoPhotoSort ignores this folder and never empties it, so it grows with every run
   that removes something. Once you've checked the results, see how big it is
   and delete it:
 
@@ -351,5 +351,5 @@ matters. Without the logs, those commands can't be undone.
 | "does not exist" for a folder you can see | Quote paths that contain spaces |
 | `unexpected argument` | Same: an unquoted space split the path in two |
 | Many files in `NO-GPS/` | Normal for photos with no GPS, no date and no place in the name. Sort these by hand |
-| Geocoder `403` / blocked | The public server's limit covers all GoPhoto users together, so it can refuse you even though GoPhoto sends at most 1 request per second. Try later, use `--offline`, or set `GOPHOTO_NOMINATIM_URL` |
+| Geocoder `403` / blocked | The public server's limit covers all GoPhotoSort users together, so it can refuse you even though GoPhotoSort sends at most 1 request per second. Try later, use `--offline`, or set `GOPHOTO_NOMINATIM_URL` |
 | Slow on a USB drive | Use `--workers 1` or `2` |
