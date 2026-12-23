@@ -1,0 +1,75 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call: # the release runs these jobs first
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (${{ matrix.os }}, go ${{ matrix.go }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Minimum supported Go (from go.mod) and the latest release.
+          - { os: ubuntu-latest, go: go.mod }
+          - { os: ubuntu-latest, go: stable }
+          # macOS is the primary platform (sips, AppleDouble files, /Volumes).
+          - { os: macos-latest, go: stable }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ matrix.go != 'go.mod' && matrix.go || '' }}
+          go-version-file: ${{ matrix.go == 'go.mod' && 'go.mod' || '' }}
+          cache: false # no third-party dependencies, so nothing to cache
+
+      # exiftool is needed by the end-to-end tests (they skip without it).
+      - name: Install exiftool (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libimage-exiftool-perl
+      # What convert and dedupe --heic-pairs use on Linux. The variable makes the
+      # HEIC tests fail, not skip, if this stops providing a working magick.
+      - name: Install ImageMagick with HEIC support (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y imagemagick libheif-plugin-x265 libheif-plugin-libde265
+          echo GOPHOTO_TEST_HEIC=required >> "$GITHUB_ENV"
+          magick -version
+          magick -list format | grep -i heic
+      - name: Install exiftool (macOS)
+        if: runner.os == 'macOS'
+        run: brew install exiftool
+
+      - name: gofmt
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then echo "Not gofmt-ed:"; echo "$unformatted"; exit 1; fi
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test (race detector)
+        run: go test -race -count=1 ./...
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+          cache: false
+      # Tool versions are pinned so a new release can't break CI on its own;
+      # Dependabot doesn't track `go run` versions, so bump these by hand.
+      - name: staticcheck
+        run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
+      - name: govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...

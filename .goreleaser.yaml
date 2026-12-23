@@ -1,0 +1,60 @@
+version: 2
+
+project_name: gophoto
+
+builds:
+  - env:
+      - CGO_ENABLED=0
+    goos: [darwin, linux]
+    goarch: [amd64, arm64]
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    wrap_in_directory: true
+    files:
+      - LICENSE
+      - README.md
+      - docs/GETTING-STARTED.md
+
+checksum:
+  name_template: checksums.txt
+
+# The release workflow publishes the draft once the files are attested. A tag
+# like v1.0.0-rc.1 makes a pre-release.
+release:
+  draft: true
+  replace_existing_draft: true
+  prerelease: auto
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - '^docs:'
+      - '^test:'
+
+# Homebrew tap: enable once the repo is public and a billysbar/homebrew-tap
+# repo exists, and add a HOMEBREW_TAP_GITHUB_TOKEN secret (a token with write
+# access to the tap repo). Then: brew install --cask billysbar/tap/gophoto
+#
+# homebrew_casks:
+#   - name: gophoto
+#     repository:
+#       owner: billysbar
+#       name: homebrew-tap
+#       token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
+#     homepage: https://github.com/billysbar/GoPhoto
+#     description: Sort photos & videos into YEAR/COUNTRY/CITY folders using GPS, filenames and dates
+#     license: MIT
+#     dependencies:
+#       - formula: exiftool
+#     # The binary isn't notarised, so macOS would refuse to run it.
+#     hooks:
+#       post:
+#         install_steps: |
+#           on_macos do
+#             run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/gophoto"]
+#           end

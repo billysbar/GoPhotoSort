@@ -1,0 +1,28 @@
+# Compiled binaries (never commit them)
+/gophoto
+/dist/
+
+# Personal location mappings live in the user config dir, never the repo
+photo-locations.json
+
+# What gophoto leaves in a library
+.gophoto-log/
+.gophoto-trash/
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+*.p12
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+
+# Internal hand-off notes
+PROGRESS.md
+
+# Local review reports
+*CRITICAL-ANALYSIS*.md
