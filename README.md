@@ -252,3 +252,18 @@ files are checked first, because other programs use those extensions too.
 ## License
 
 MIT. See [LICENSE](LICENSE). Provided as-is with no warranty: back up first.
+
+---
+
+<h3 align="center">More apps by the same developer</h3>
+
+<div align="center">
+
+| App | What it is |
+| :-- | :-- |
+| 📸 **GoPhotoSort** *(this app)* | A command-line tool that sorts photos and videos into folders by location and date · open source |
+| ✅ [**GoTodo**](https://github.com/billysbar/GoTodo) | A fast to-do list in the macOS menu bar · open source |
+| 🔔 [**GoMeet**](https://github.com/billysbar/GoMeet) | Today's meetings in the menu bar, with alerts before each one · open source |
+| 🚦 [**GoNoGo**](https://usegonogo.com/) | A free Chrome and Edge extension that flags hotel listings that allow pets · closed source |
+
+</div>
