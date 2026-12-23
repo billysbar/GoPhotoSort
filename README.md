@@ -3,7 +3,7 @@
 [![test](https://github.com/billysbar/GoPhoto/actions/workflows/test.yml/badge.svg)](https://github.com/billysbar/GoPhoto/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**Sort a messy pile of photos and videos into a tidy library, by year, country and city.**
+**A command-line photo organizer that sorts photos and videos into folders by location and date.**
 
 Point it at a phone backup, a camera card or an old "Photos" folder and it builds:
 
