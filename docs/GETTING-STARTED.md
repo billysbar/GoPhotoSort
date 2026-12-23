@@ -44,26 +44,14 @@ photos taken around the same day, and finally uses just the date.
 1. Open **Terminal**: press `⌘ Space`, type *Terminal* and press Enter.
 2. Install **Homebrew**, a free tool for installing programs, by following the
    one-line instructions at <https://brew.sh>. Skip this if you already have it.
-3. Install **exiftool**, which GoPhotoSort uses to read the dates and
-   locations inside photos. Paste this and press Enter:
+3. Install GoPhotoSort. Paste this and press Enter:
    ```
-   brew install exiftool
+   brew install --cask billysbar/tap/gophoto
    ```
-4. Download GoPhotoSort (its command is `gophoto`) from the
-   [Releases page](https://github.com/billysbar/GoPhotoSort/releases). Pick the
-   file ending in `darwin_arm64.tar.gz` for Apple Silicon (M1/M2/M3/M4) Macs, or
-   `darwin_amd64.tar.gz` for older Intel Macs.
-5. Double-click the downloaded file to unpack it. Then, in Terminal, run these
-   four lines one at a time. They move the program into place and tell macOS
-   it's OK to run:
-   ```
-   cd ~/Downloads/gophoto_*_darwin_*/
-   sudo mkdir -p /usr/local/bin
-   sudo mv gophoto /usr/local/bin/
-   xattr -c /usr/local/bin/gophoto
-   ```
-   (`sudo` asks for your Mac password. Nothing appears on screen while you
-   type it; that's normal.)
+   This also installs **exiftool**, which GoPhotoSort uses to read the dates and
+   locations inside photos.
+
+To install without Homebrew, see [Install](../README.md#install) in the README.
 
 ### On Linux
 

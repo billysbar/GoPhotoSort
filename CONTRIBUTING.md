@@ -45,9 +45,11 @@ go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
 A tag such as `v1.2.3-rc.1` makes a pre-release, for trying the workflow out.
 Attestations need the repository to be public.
 
-To publish to Homebrew, create a `billysbar/homebrew-tap` repository, add a
-`HOMEBREW_TAP_GITHUB_TOKEN` secret, and uncomment the `homebrew_casks` section in
-`.goreleaser.yaml` and the token in `.github/workflows/release.yml`.
+For a full release, the workflow then adds the new version to
+[billysbar/homebrew-tap](https://github.com/billysbar/homebrew-tap). That needs a
+`HOMEBREW_TAP_GITHUB_TOKEN` secret in this repository: a fine-grained token with
+*Contents: Read and write* on the tap only. If the token has expired, replace it
+and re-run the `homebrew` job.
 
 ## Demo recording
 

@@ -28,6 +28,7 @@ First public release.
   pass, so it shows where each photo would end up.
 - Removed files go to the Trash (on Linux and older macOS, a `.gophoto-trash`
   folder) unless you add `--permanent`.
+- Installs with Homebrew: `brew install --cask billysbar/tap/gophoto`.
 - Release downloads have a signed build attestation, to check that GitHub built
   them from this repository.
 - Places outside the built-in list of cities are looked up with OpenStreetMap.

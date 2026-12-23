@@ -38,25 +38,25 @@ changelog:
       - '^docs:'
       - '^test:'
 
-# Homebrew tap: enable once the repo is public and a billysbar/homebrew-tap
-# repo exists, and add a HOMEBREW_TAP_GITHUB_TOKEN secret (a token with write
-# access to the tap repo). Then: brew install --cask billysbar/tap/gophoto
-#
-# homebrew_casks:
-#   - name: gophoto
-#     repository:
-#       owner: billysbar
-#       name: homebrew-tap
-#       token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
-#     homepage: https://github.com/billysbar/GoPhotoSort
-#     description: Sort photos & videos into YEAR/COUNTRY/CITY folders using GPS, filenames and dates
-#     license: MIT
-#     dependencies:
-#       - formula: exiftool
-#     # The binary isn't notarised, so macOS would refuse to run it.
-#     hooks:
-#       post:
-#         install_steps: |
-#           on_macos do
-#             run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/gophoto"]
-#           end
+# The Homebrew cask, for: brew install --cask billysbar/tap/gophoto
+# GoReleaser only writes the file. The release workflow adds it to the
+# billysbar/homebrew-tap repository once the release is published, because the
+# downloads don't work before that.
+homebrew_casks:
+  - name: gophoto
+    repository:
+      owner: billysbar
+      name: homebrew-tap
+    skip_upload: true
+    homepage: https://github.com/billysbar/GoPhotoSort
+    description: Sort photos and videos into folders by location and date
+    license: MIT
+    dependencies:
+      - formula: exiftool
+    # The binary isn't notarised, so macOS would refuse to run it.
+    hooks:
+      post:
+        install_steps: |
+          on_macos do
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/gophoto"]
+          end

@@ -117,8 +117,15 @@ first (*File → Export*).
 
 ## Install
 
-You need [exiftool](https://exiftool.org) (`brew install exiftool` on macOS,
-`sudo apt install libimage-exiftool-perl` on Debian/Ubuntu).
+**With [Homebrew](https://brew.sh)**, which also installs exiftool:
+
+```bash
+brew install --cask billysbar/tap/gophoto
+```
+
+**Without Homebrew**, you need [exiftool](https://exiftool.org) (on macOS, its
+website has an installer; on Debian/Ubuntu,
+`sudo apt install libimage-exiftool-perl`), then one of these:
 
 - **Download** a binary for macOS or Linux from the
   [Releases page](https://github.com/billysbar/GoPhotoSort/releases), unpack it and
