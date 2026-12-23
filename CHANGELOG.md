@@ -6,6 +6,11 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- Recognise more country suffixes in dated photo and video filenames, including
+  multi-word names such as `new-zealand`. Leave ambiguous names such as `turkey`
+  unassigned unless a known city confirms the country.
+
 ## [1.0.0] - 2026-12-23
 
 First public release.
