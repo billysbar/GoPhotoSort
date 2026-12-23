@@ -60,6 +60,9 @@ stay the same:
 | `day-1/IMG_1022.HEIC` | `day-1/IMG_1022.jpg` (converted) |
 | `day-2/IMG_0412.jpg` | `day-2/IMG_0412.jpg` (copied) |
 
+Each JPG also keeps its original's file date rather than getting today's, which
+helps with frames that show photos in file-date order.
+
 ## 5. Copy them to the frame
 
 Copy the contents of `Frame` to the frame's memory card or USB stick.

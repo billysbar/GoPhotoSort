@@ -236,6 +236,7 @@ files are checked first, because other programs use those extensions too.
 ## More
 
 - [Getting Started](docs/GETTING-STARTED.md): step-by-step guide for beginners
+- [Sort photos into folders by location](docs/guides/sort-photos-into-folders-by-location.md)
 - [Convert HEIC to JPG for a digital photo frame](docs/guides/heic-to-jpg-digital-photo-frame.md)
 - [Command reference](docs/REFERENCE.md): every command and flag, and how sorting works
 - [Architecture](docs/ARCHITECTURE.md): how the code is organised
