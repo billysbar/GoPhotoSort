@@ -343,10 +343,12 @@ Examples:
 	if err := validateSourceDest(source, dest); err != nil {
 		return err
 	}
-	ses.showGeocodingNotice()
+	// A preview changes nothing, so it only asks when the notice has just told
+	// the user that they can cancel before coordinates are sent.
+	ask := ses.showGeocodingNotice() || !preview
 	if yes {
 		ses.nonInteractive = true
-	} else if !ses.confirmOperation("sort", source, dest, preview) {
+	} else if ask && !ses.confirmOperation("sort", source, dest, preview) {
 		return errCancelled
 	}
 	return ses.runSort(source, dest, workers, preview, noCleanup, verbose)

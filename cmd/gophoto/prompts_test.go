@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -56,6 +57,33 @@ func TestPreviewsDontAskFirst(t *testing.T) {
 			t.Errorf("%s changed the folder: %v", name, err)
 		}
 	}
+}
+
+// A sort preview goes straight ahead, except right after the notice about online
+// lookups: that says "cancel", so there must be a chance to.
+func TestSortPreviewOnlyAsksAfterTheNotice(t *testing.T) {
+	if _, err := exec.LookPath("exiftool"); err != nil {
+		t.Skip("exiftool not installed")
+	}
+	ses := newSession()
+	tempConfigDir(t)
+	src, lib := t.TempDir(), filepath.Join(t.TempDir(), "lib")
+	ses.answer(t, "")
+	for i, want := range []error{errCancelled, nil} {
+		out := captureStdout(t, func() {
+			if err := ses.runSortCmd([]string{src, lib, "--preview"}); !errors.Is(err, want) {
+				t.Errorf("preview %d: error %v, want %v", i+1, err, want)
+			}
+		})
+		if asked := strings.Contains(out, "Continue?"); asked != (want != nil) {
+			t.Errorf("preview %d: asked = %v", i+1, asked)
+		}
+	}
+	captureStdout(t, func() {
+		if err := ses.runSortCmd([]string{src, lib}); !errors.Is(err, errCancelled) {
+			t.Errorf("a real sort without an answer: error %v, want %v", err, errCancelled)
+		}
+	})
 }
 
 func TestLocationPrompt(t *testing.T) {

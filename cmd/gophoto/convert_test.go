@@ -72,6 +72,26 @@ func TestConvertSkipsOSJunk(t *testing.T) {
 	}
 }
 
+// convert keeps the source's folders, so it mustn't say videos went elsewhere.
+func TestConvertDoesntMentionVideoFiles(t *testing.T) {
+	ses := newSession()
+	src, dest := t.TempDir(), filepath.Join(t.TempDir(), "out")
+	if err := os.WriteFile(filepath.Join(src, "clip.mov"), []byte("video"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	out := captureStdout(t, func() {
+		if err := ses.runConvertCmd([]string{src, dest, "--no-progress"}); err != nil {
+			t.Errorf("convert: %v", err)
+		}
+	})
+	if _, err := os.Stat(filepath.Join(dest, "clip.mov")); err != nil {
+		t.Errorf("the video wasn't copied: %v", err)
+	}
+	if strings.Contains(out, "VIDEO-FILES") {
+		t.Errorf("convert mentioned VIDEO-FILES:\n%s", out)
+	}
+}
+
 func TestIsHeicFile(t *testing.T) {
 	heic := []string{"/a/IMG_1.heic", "photo.HEIC", "clip.heif", "X.HEIF"}
 	for _, p := range heic {

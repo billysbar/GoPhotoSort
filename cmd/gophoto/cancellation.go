@@ -222,10 +222,6 @@ func (ses *session) printPoolSummary(results []WorkResult, progress *ProgressTra
 		outf("\n⚠️  %d file(s) need a look:\n%s", len(warnings), strings.Join(warnings, ""))
 	}
 
-	if videoSuccess > 0 {
-		outf("\n🎥 Videos organized in VIDEO-FILES/ directory structure\n")
-	}
-
 	if cancelled {
 		outf("\n💡 Tip: You can resume processing by running the command again\n")
 	}

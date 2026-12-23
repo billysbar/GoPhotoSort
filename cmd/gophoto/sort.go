@@ -247,6 +247,11 @@ func (r *sortRun) placeStaged() error {
 // removes directories that are truly empty (apart from OS junk files).
 func (r *sortRun) cleanUp() error {
 	outln("\n── Pass 5/5 · remove duplicates, HEIC-derived JPGs & empty dirs ──")
+	if r.preview && r.ses.countMediaFiles(r.dest)+r.ses.countMediaFiles(r.staging) == 0 {
+		// Nothing to compare, and a new library's folder doesn't exist to scan.
+		r.ses.previewFolderCleanup([]string{r.dest, r.staging, r.source})
+		return nil
+	}
 	placed := r.ses.takePlacedFiles()
 	if err := r.ses.processCleanWithConfirm(r.dest, r.preview, r.verbose, r.workers, r.verbose, true, placed, nil); err != nil {
 		if errors.Is(err, errInterrupted) {

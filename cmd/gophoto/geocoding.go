@@ -46,15 +46,16 @@ func parseOffline(value string) (bool, error) {
 // coordinates to an online service. Call it before the user commits to a run,
 // so they can still back out. A marker in the config dir records that it was
 // shown; if that can't be written, the notice simply appears again next time.
-func (ses *session) showGeocodingNotice() {
+// It reports whether the notice was printed.
+func (ses *session) showGeocodingNotice() bool {
 	if ses.offlineGeocoding {
-		return
+		return false
 	}
 	marker := ""
 	if cfg, err := os.UserConfigDir(); err == nil {
 		marker = filepath.Join(cfg, appName, "geocoding-notice-shown")
 		if _, err := os.Stat(marker); err == nil {
-			return
+			return false
 		}
 	}
 	outln("🌍 About place names: places outside the built-in list are looked up online")
@@ -66,6 +67,7 @@ func (ses *session) showGeocodingNotice() {
 	if marker != "" && os.MkdirAll(filepath.Dir(marker), 0700) == nil {
 		_ = os.WriteFile(marker, nil, 0600)
 	}
+	return true
 }
 
 // errNoAddress means the coordinates resolved to no usable place (open sea,
