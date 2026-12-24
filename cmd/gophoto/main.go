@@ -32,6 +32,7 @@ func (ses *session) commands() []*command {
 		{name: "scan", args: "<folder>", summary: "Read-only: show what's in a folder and what sort would do", run: ses.runScanCmd},
 		{name: "dedupe", args: "<folder>", summary: "Find and remove duplicate files (and empty folders)", run: ses.runDedupeCmd},
 		{name: "convert", args: "<source> <dest>", summary: "Mirror a folder, converting HEIC/HEIF photos to JPEG", run: ses.runConvertCmd},
+		{name: "backup", args: "<source> <backup>", summary: "Copy the files a backup folder doesn't have yet", run: ses.runBackupCmd},
 		{name: "fix-dates", args: "<folder>", summary: "Fix photos stamped at exactly midnight (advanced)", run: ses.runFixDatesCmd},
 		{name: "undo", args: "<library>", summary: "Put files back where they were before the last command", run: ses.runUndoCmd},
 		{name: "tidy", args: "<folder>", summary: "Remove empty folders", run: ses.runTidyCmd},
@@ -519,8 +520,50 @@ Examples:
 	return ses.processConvert(source, dest, workers, preview, !noProgress, !noDedupe, verify, pruneMode)
 }
 
+func (ses *session) runBackupCmd(args []string) error {
+	fs := ses.newFlagSet("backup", "<source> <backup>",
+		"Copy the files that <backup> doesn't have yet from <source>.",
+		`Run it again after adding photos and only the new files are copied. Nothing in
+<source> is changed, and nothing in <backup> is replaced or removed. A file that
+differs from its copy in <backup> is listed, for you to sort out. One that was moved
+or renamed in <source> is copied again.
+
+Hidden folders, symbolic links and folders that belong to other apps, such as
+Apple Photos libraries, are not backed up. <backup> must exist already.
+
+Examples:
+  gophoto backup /Volumes/Photos /Volumes/Backup --preview
+  gophoto backup /Volumes/Photos /Volumes/Backup`)
+	var preview, yes, noProgress, verify bool
+	var workers int
+	addPreview(fs, &preview, "write nothing")
+	addYes(fs, &yes, "accepted for scripts; backup never asks")
+	fs.IntVar(&workers, "workers", 4, "files copied in parallel (1-16)")
+	fs.BoolVar(&noProgress, "no-progress", false, "don't show the progress bar")
+	fs.BoolVar(&verify, "verify", false, "compare the contents of every file instead of size+time (slower)")
+	pos, help, err := parseOrHelp(fs, args, 2)
+	if help || err != nil {
+		return err
+	}
+	if err := checkWorkers(workers); err != nil {
+		return err
+	}
+	source, backup := pos[0], pos[1]
+	if err := requireDir("Source", source); err != nil {
+		return err
+	}
+	// Not created: if its drive isn't connected, that would fill this one.
+	if err := requireDir("Backup folder", backup); err != nil {
+		return fmt.Errorf("%w (connect its drive, or create the folder first)", err)
+	}
+	if err := validateMirrorPaths(source, backup); err != nil {
+		return err
+	}
+	return ses.processBackup(source, backup, workers, preview, !noProgress, verify)
+}
+
 // validateMirrorPaths rejects overlapping source/destination folders for
-// convert. Unlike sort, convert walks its whole destination (dedupe, prune), so
+// convert and backup. Unlike sort, convert walks its whole destination (dedupe, prune), so
 // a destination inside the source would be re-mirrored into itself on the next
 // run, and a source inside the destination would have its originals
 // deduplicated or pruned away.

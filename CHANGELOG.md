@@ -6,6 +6,11 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- `backup` copies the files that a backup folder doesn't have yet, such as new
+  photos to a second disc. It never replaces or removes a file there, and lists
+  the ones that differ.
+
 ## [1.0.0] - 2026-12-23
 
 First public release.

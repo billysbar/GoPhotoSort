@@ -153,6 +153,7 @@ gophoto sort ~/phone ~/Pictures/Library            # do it
 | `scan <folder>` | Read-only: what's in a folder, how much has GPS, what `sort` would do |
 | `dedupe <folder>` | Find and remove duplicate files (`--heic-pairs` for JPGs converted from a HEIC beside them) |
 | `convert <source> <dest>` | Make a copy of a folder with HEIC/HEIF photos as JPEGs, e.g. [for a digital frame](#making-jpegs-for-a-digital-photo-frame) (the source is never changed) |
+| `backup <source> <backup>` | Copy the files a [backup folder](#keeping-a-backup-up-to-date) doesn't have yet |
 | `fix-dates <folder>` | Fix photos stamped at exactly midnight, using the time in their EXIF data |
 | `tidy <folder>` | Remove empty folders |
 | `undo <library>` | Put files back where they were before the last command that changed the library |
@@ -199,6 +200,23 @@ see [how to convert HEIC to JPG for a digital photo frame](docs/guides/heic-to-j
 - **Photos keep their full size**, date and GPS location. Bear that in mind if you
   give the copies to someone else.
 - **On Linux**, it needs ImageMagick 7 with HEIC support.
+
+## Keeping a backup up to date
+
+If you keep a copy of your photos on another disc, `backup` adds what is new
+since last time, without copying everything again:
+
+```bash
+gophoto backup /Volumes/Photos /Volumes/Backup --preview  # see what would be copied
+gophoto backup /Volumes/Photos /Volumes/Backup            # do it
+```
+
+- **Nothing in the backup is replaced or removed.** A file that differs from its
+  copy there is listed, for you to sort out.
+- **Files are copied as they are**, not only photos, and HEIC photos stay HEIC.
+- **Photos you've moved or renamed** are copied again, and the old copies stay.
+- **It isn't a backup of a whole disc:** hidden folders, symbolic links and Apple
+  Photos libraries are skipped.
 
 ## Privacy
 
