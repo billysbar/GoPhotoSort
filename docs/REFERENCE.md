@@ -210,6 +210,45 @@ everything else. `<source>` is never changed. The two folders must not overlap.
   conversion is recognised by its name and modification time, else by its capture
   time or picture. Another photo with the same name gets `-1` in its name.
 
+## backup
+
+```
+gophoto backup                              asks for both folders
+gophoto backup <source> <backup> [flags]
+```
+
+Copies the files that `<backup>` doesn't have yet from `<source>`, under the same
+names. It never changes `<source>`, and never replaces or removes anything in
+`<backup>`. The two folders must not overlap, and both must exist: a missing
+`<backup>` usually means that its drive isn't connected.
+
+On its own, `gophoto backup` asks for the two folders, shows what is missing and
+asks before copying. With folders, it copies without asking.
+
+| Flag | Default | Meaning |
+|------|---------|---------|
+| `-n`, `--preview` | | Write nothing |
+| `--workers N` | 4 | Files copied in parallel (1–16) |
+| `--no-progress` | | No progress bar |
+| `--verify` | | Compare the contents of every file instead of size + modification time |
+
+| A file in `<source>` that… | Result |
+|----------------------------|--------|
+| isn't in `<backup>` | Copied, with its modification time |
+| has the same size and time there | Skipped without reading it |
+| has the same size but another time there | Both are read. If they are identical, the copy is given the original's time; if not, it is listed |
+| has another size there | Listed |
+
+- **First run on an existing copy:** if the program that made it didn't keep the
+  files' times, every file is read once. Later runs are quick.
+- **Files that differ** are listed on every run. To replace one, delete the copy and
+  run `backup` again.
+- **Moved or renamed files** are copied again. The old copies stay.
+- **Space:** if the new files don't fit on the drive, nothing is copied.
+- **Stopping it** with Ctrl+C is safe. Run it again to carry on.
+- Every type of file is copied, apart from `.DS_Store`-style junk and what
+  [all commands leave alone](#command-reference).
+
 ## fix-dates
 
 ```

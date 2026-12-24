@@ -121,6 +121,7 @@ and skipped, so you won't get duplicates.
 | See what's in a folder (changes nothing) | `gophoto scan ~/Desktop/PhonePhotos` |
 | Remove duplicate photos | `gophoto dedupe ~/Pictures/Library --preview`, then again without `--preview` |
 | Turn iPhone HEIC photos into normal JPEGs | `gophoto convert ~/Pictures/iPhone ~/Pictures/JPEG` |
+| Update my copy on another disc | `gophoto backup ~/Pictures/Library /Volumes/Backup/Library` |
 | Put everything back after a sort | `gophoto undo ~/Pictures/Library` |
 | Stop it using the internet for place names | add `--offline` to any command |
 | See all the commands | `gophoto help` |

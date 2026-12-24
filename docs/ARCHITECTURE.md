@@ -47,7 +47,7 @@ All of these are in `cmd/gophoto`.
 | Finding files | `walk.go` (the one folder walk every command uses, and what it stays out of), `mediacontent.go` (tells video `.ts` from TypeScript) |
 | File operations | `fsops.go` (atomic move/copy, `placeFile`, path checks), `filelock.go` (within a run), `folderlock.go` (between runs), `xattr.go` (Finder comments and tags), `permissions.go` |
 | Duplicates & cleanup | `clean.go`, `heicpairs.go`, `cleanup.go` |
-| Other commands | `scan.go`, `convert.go` + `conversions.go` + `prune.go`, `fixdates.go` |
+| Other commands | `scan.go`, `convert.go` + `conversions.go` + `prune.go`, `backup.go` + `diskspace.go`, `fixdates.go` |
 | Undo | `runlog.go` (the log every command writes), `undo.go` |
 | Edit files | `sidecars.go` (`.xmp`, `.aae` and `.thm` files follow their photo) |
 | Preview of `sort` | `previewplan.go` (the passes run against a plan of the moves so far) |
@@ -76,7 +76,7 @@ All of these are in `cmd/gophoto`.
 - **Previews change nothing.** In a preview, look at files through `walkFiles`,
   `lstatPlanned` and `realPath`, so that later passes see the planned moves.
 - **Overlap checks.** `sort` refuses `source == library` and skips a library
-  nested inside the source. `convert` refuses any overlap.
+  nested inside the source. `convert` and `backup` refuse any overlap.
 
 These are covered by `safety_test.go`, `interrupt_test.go`,
 `sort_integration_test.go` and `pipeline_integration_test.go`. The

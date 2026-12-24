@@ -11,7 +11,7 @@ type WorkJob struct {
 	PhotoPath      string
 	DestPath       string
 	SourceBasePath string // Base path for relative path calculation in NO-GPS moves
-	JobType        string // "process", "fix-dates", "convert"
+	JobType        string // "process", "fix-dates", "convert", "backup"
 	DryRun         bool   // whether this is a dry run
 }
 
@@ -216,6 +216,14 @@ func (ses *session) processJob(job WorkJob) WorkResult {
 			result.Success = true
 			result.Message = msg
 			result.Warning = warning
+		}
+
+	case "backup":
+		if err := ses.runBackupJob(job); err != nil {
+			result.Error = err
+		} else {
+			result.Success = true
+			result.Message = "Copied"
 		}
 
 	default:
