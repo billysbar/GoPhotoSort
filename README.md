@@ -207,6 +207,7 @@ If you keep a copy of your photos on another disc, `backup` adds what is new
 since last time, without copying everything again:
 
 ```bash
+gophoto backup                                            # asks for both folders
 gophoto backup /Volumes/Photos /Volumes/Backup --preview  # see what would be copied
 gophoto backup /Volumes/Photos /Volumes/Backup            # do it
 ```

@@ -13,8 +13,9 @@ import (
 // in backup: one with other contents than its original is only reported.
 //
 // A copy keeps its original's modification time, so later runs recognise it
-// without reading it. verify compares the contents of every file instead.
-func (ses *session) processBackup(source, backup string, workers int, dryRun, showProgress, verify bool) error {
+// without reading it. verify compares the contents of every file instead. With
+// ask, it lists the files and asks before copying them.
+func (ses *session) processBackup(source, backup string, workers int, dryRun, ask, showProgress, verify bool) error {
 	if !dryRun {
 		// The source too, so that no other command moves its photos meanwhile.
 		release, err := lockFolders(source, backup)
@@ -38,7 +39,7 @@ func (ses *session) processBackup(source, backup string, workers int, dryRun, sh
 		failures: newFileFailures("backup"),
 	}
 	plan.build(files, showProgress)
-	plan.print()
+	plan.print(dryRun || ask)
 	failed := errors.Join(unreadable, plan.failures.errOrNil())
 	if len(plan.jobs) == 0 {
 		if failed == nil {
@@ -54,7 +55,39 @@ func (ses *session) processBackup(source, backup string, workers int, dryRun, sh
 		outln("🔍 Preview: nothing was written")
 		return failed
 	}
+	if ask && !askYesNo(ses.stdin, "\nCopy them now?", false) {
+		outln("👍 Nothing was copied.")
+		return failed
+	}
 	return joinFailures(failed, ses.processJobsConcurrentlyWithProgress(plan.jobs, workers, showProgress))
+}
+
+// askBackupFolders asks for the two folders when none were given.
+func (ses *session) askBackupFolders() ([]string, error) {
+	outln("💾 Copies the files that your backup doesn't have yet. Nothing in it is replaced or removed.")
+	outln("(press Enter on a blank path to cancel; you can drag a folder here from Finder)")
+	outln()
+	var folders []string
+	for _, prompt := range []string{
+		"📂 SOURCE — folder that has your photos: ",
+		"💾 BACKUP — folder to bring up to date: ",
+	} {
+		path, err := readPath(ses.stdin, prompt)
+		if err != nil {
+			// A script: "cancelled" would look like a backup that worked.
+			outln()
+			errln("❌ No folders given. Usage:", appName, "backup <source> <backup>")
+			return nil, errUsage
+		}
+		if path == "" {
+			return nil, errCancelled
+		}
+		if err := requireDir("Folder", path); err != nil {
+			return nil, err
+		}
+		folders = append(folders, argPath(path))
+	}
+	return folders, nil
 }
 
 // backupSources lists the files to back up. unreadable is the folders that
@@ -151,11 +184,12 @@ func (p *backupPlan) add(f sourceFile) error {
 	return nil
 }
 
-// print says what will be copied, and names every file that differs.
-func (p *backupPlan) print() {
+// print says what will be copied, and names every file that differs. With list,
+// it also names the first files to copy.
+func (p *backupPlan) print(list bool) {
 	outf("📝 %s to copy (%s), %s already in the backup\n",
 		formatNumber(len(p.jobs)), formatFileSize(p.size), formatNumber(p.upToDate))
-	if p.dryRun {
+	if list {
 		const show = 20
 		for i, job := range p.jobs {
 			if i == show {

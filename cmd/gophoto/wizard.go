@@ -65,13 +65,20 @@ func (ses *session) runWizard() error {
 // promptPath reads a path from stdin. Returns "" on a blank line or read error
 // (EOF when stdin isn't a terminal), signalling cancel.
 func promptPath(r *bufio.Reader, prompt string) string {
+	path, _ := readPath(r, prompt)
+	return path
+}
+
+// readPath is promptPath for callers that need to tell a blank line from
+// nobody being there to answer, which is an error.
+func readPath(r *bufio.Reader, prompt string) (string, error) {
 	fmt.Print(prompt)
 	os.Stdout.Sync()
 	line, err := r.ReadString('\n')
 	if err != nil && strings.TrimSpace(line) == "" {
-		return ""
+		return "", err
 	}
-	return cleanPromptedPath(line)
+	return cleanPromptedPath(line), nil
 }
 
 // cleanPromptedPath turns a typed or pasted path into a real one. People type

@@ -528,6 +528,8 @@ func (ses *session) runBackupCmd(args []string) error {
 differs from its copy in <backup> is listed, for you to sort out. One that was moved
 or renamed in <source> is copied again.
 
+Without folders or flags it asks for both folders, and again before it copies.
+
 Hidden folders, symbolic links and folders that belong to other apps, such as
 Apple Photos libraries, are not backed up. <backup> must exist already.
 
@@ -541,8 +543,18 @@ Examples:
 	fs.IntVar(&workers, "workers", 4, "files copied in parallel (1-16)")
 	fs.BoolVar(&noProgress, "no-progress", false, "don't show the progress bar")
 	fs.BoolVar(&verify, "verify", false, "compare the contents of every file instead of size+time (slower)")
-	pos, help, err := parseOrHelp(fs, args, 2)
-	if help || err != nil {
+	guided := len(args) == 0
+	var pos []string
+	var err error
+	if guided {
+		pos, err = ses.askBackupFolders()
+	} else {
+		var help bool
+		if pos, help, err = parseOrHelp(fs, args, 2); help {
+			return nil
+		}
+	}
+	if err != nil {
 		return err
 	}
 	if err := checkWorkers(workers); err != nil {
@@ -559,7 +571,7 @@ Examples:
 	if err := validateMirrorPaths(source, backup); err != nil {
 		return err
 	}
-	return ses.processBackup(source, backup, workers, preview, !noProgress, verify)
+	return ses.processBackup(source, backup, workers, preview, guided, !noProgress, verify)
 }
 
 // validateMirrorPaths rejects overlapping source/destination folders for

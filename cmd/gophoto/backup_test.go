@@ -229,3 +229,42 @@ func TestBackupSaysWhichAppFoldersItSkips(t *testing.T) {
 	}
 	wantOnly(t, dst, "a.jpg")
 }
+
+func TestBackupAsksForTheFolders(t *testing.T) {
+	src, dst := filepath.Join(t.TempDir(), "My Photos"), t.TempDir()
+	mustWrite(t, filepath.Join(src, "a.jpg"), "photo")
+	dragged := strings.ReplaceAll(src, " ", `\ `) + " "
+	for _, tc := range []struct {
+		name, input string
+		code        int
+		copied      bool
+	}{
+		{"blank source", "\n", 0, false},
+		{"blank backup", dragged + "\n\n", 0, false},
+		{"nobody to ask", "", 2, false},
+		{"nobody to ask for the backup", dragged + "\n", 2, false},
+		{"missing source", src + "-gone\n", 1, false},
+		{"missing backup", dragged + "\n" + dst + "-gone\n", 1, false},
+		{"declined", dragged + "\n" + dst + "\nn\n", 0, false},
+		{"default is no", dragged + "\n" + dst + "\n\n", 0, false},
+		{"accepted", dragged + "\n" + dst + "\ny\n", 0, true},
+		{"up to date, so no question", dragged + "\n" + dst + "\n", 0, true},
+	} {
+		ses := newSession()
+		ses.withStdin(t, tc.input)
+		var code int
+		out := captureStdout(t, func() { code = ses.run([]string{"backup"}) })
+		if code != tc.code || exists(filepath.Join(dst, "a.jpg")) != tc.copied {
+			t.Errorf("%s: exit code %d, want %d; copied should be %v\n%s", tc.name, code, tc.code, tc.copied, out)
+		}
+		mustNotExist(t, dst+"-gone")
+	}
+}
+
+// With a flag, the folders were probably forgotten.
+func TestBackupWithFlagsButNoFoldersIsAnError(t *testing.T) {
+	ses := newSession()
+	if out, code := ses.backUp(t); code != 2 || strings.Contains(out, "SOURCE") {
+		t.Errorf("exit code %d, want 2:\n%s", code, out)
+	}
+}

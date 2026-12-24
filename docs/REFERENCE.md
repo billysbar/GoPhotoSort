@@ -213,6 +213,7 @@ everything else. `<source>` is never changed. The two folders must not overlap.
 ## backup
 
 ```
+gophoto backup                              asks for both folders
 gophoto backup <source> <backup> [flags]
 ```
 
@@ -220,6 +221,9 @@ Copies the files that `<backup>` doesn't have yet from `<source>`, under the sam
 names. It never changes `<source>`, and never replaces or removes anything in
 `<backup>`. The two folders must not overlap, and both must exist: a missing
 `<backup>` usually means that its drive isn't connected.
+
+On its own, `gophoto backup` asks for the two folders, shows what is missing and
+asks before copying. With folders, it copies without asking.
 
 | Flag | Default | Meaning |
 |------|---------|---------|
