@@ -32,7 +32,7 @@ func (ses *session) commands() []*command {
 		{name: "scan", args: "<folder>", summary: "Read-only: show what's in a folder and what sort would do", run: ses.runScanCmd},
 		{name: "dedupe", args: "<folder>", summary: "Find and remove duplicate files (and empty folders)", run: ses.runDedupeCmd},
 		{name: "convert", args: "<source> <dest>", summary: "Mirror a folder, converting HEIC/HEIF photos to JPEG", run: ses.runConvertCmd},
-		{name: "backup", args: "<source> <backup>", summary: "Copy the files a backup folder doesn't have yet", run: ses.runBackupCmd},
+		{name: "backup", args: "<source> <backup>", summary: "Keep a copy of a folder up to date (adds missing files)", run: ses.runBackupCmd},
 		{name: "fix-dates", args: "<folder>", summary: "Fix photos stamped at exactly midnight (advanced)", run: ses.runFixDatesCmd},
 		{name: "undo", args: "<library>", summary: "Put files back where they were before the last command", run: ses.runUndoCmd},
 		{name: "tidy", args: "<folder>", summary: "Remove empty folders", run: ses.runTidyCmd},
@@ -522,7 +522,7 @@ Examples:
 
 func (ses *session) runBackupCmd(args []string) error {
 	fs := ses.newFlagSet("backup", "<source> <backup>",
-		"Copy the files that <backup> doesn't have yet from <source>.",
+		"Keep <backup> up to date with <source> by copying only the files it is missing.",
 		`Run it again after adding photos and only the new files are copied. Nothing in
 <source> is changed, and nothing in <backup> is replaced or removed. A file that
 differs from its copy in <backup> is listed, for you to sort out. One that was moved
