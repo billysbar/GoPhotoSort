@@ -6,6 +6,9 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- The help for `backup` says what it is for: keeping a copy of a folder up to date.
+
 ## [1.1.0] - 2026-12-24
 
 ### Added

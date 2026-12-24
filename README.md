@@ -153,7 +153,7 @@ gophoto sort ~/phone ~/Pictures/Library            # do it
 | `scan <folder>` | Read-only: what's in a folder, how much has GPS, what `sort` would do |
 | `dedupe <folder>` | Find and remove duplicate files (`--heic-pairs` for JPGs converted from a HEIC beside them) |
 | `convert <source> <dest>` | Make a copy of a folder with HEIC/HEIF photos as JPEGs, e.g. [for a digital frame](#making-jpegs-for-a-digital-photo-frame) (the source is never changed) |
-| `backup <source> <backup>` | Copy the files a [backup folder](#keeping-a-backup-up-to-date) doesn't have yet |
+| `backup <source> <backup>` | Keep a copy of a folder [up to date](#keeping-a-backup-up-to-date) (adds missing files) |
 | `fix-dates <folder>` | Fix photos stamped at exactly midnight, using the time in their EXIF data |
 | `tidy <folder>` | Remove empty folders |
 | `undo <library>` | Put files back where they were before the last command that changed the library |
