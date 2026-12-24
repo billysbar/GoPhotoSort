@@ -6,6 +6,8 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-24
+
 ### Added
 - `backup` copies the files that a backup folder doesn't have yet, such as new
   photos to a second disc. It never replaces or removes a file there, and lists
@@ -39,5 +41,6 @@ First public release.
 - Places outside the built-in list of cities are looked up with OpenStreetMap.
   Only rounded coordinates are sent, and `--offline` prevents it.
 
-[Unreleased]: https://github.com/billysbar/GoPhotoSort/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/billysbar/GoPhotoSort/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/billysbar/GoPhotoSort/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/billysbar/GoPhotoSort/releases/tag/v1.0.0
