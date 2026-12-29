@@ -8,6 +8,10 @@ All notable changes are documented here. The format follows
 
 ### Changed
 - The help for `backup` says what it is for: keeping a copy of a folder up to date.
+- When place lookups fail, the summary of `sort` says how many photos were left in the
+  source, and what to do.
+- Photos from the same spot that are sorted at the same time need one place lookup,
+  not one each.
 
 ### Fixed
 - Photos from Kawasaki, Saitama, Kamakura, Otsu, Versailles, Oakland, Berkeley,

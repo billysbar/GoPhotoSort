@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -331,6 +332,49 @@ func TestOnlineLookup(t *testing.T) {
 	if n := requests.Load(); n != 2 {
 		t.Errorf("%d requests, want 2 (one refused, one answered)", n)
 	}
+}
+
+func TestPhotosOfOneSpotShareALookup(t *testing.T) {
+	ses := newSession()
+	requests := ses.fakeGeocoder(t, func(_ int32, w http.ResponseWriter, _ *http.Request) {
+		time.Sleep(50 * time.Millisecond) // long enough for the others to ask too
+		w.Write([]byte(`{"address":{"town":"Vercelli","country":"Italy"}}`))
+	})
+	var workers sync.WaitGroup
+	for i := 0; i < 8; i++ {
+		workers.Add(1)
+		go func() {
+			defer workers.Done()
+			if got, err := ses.getLocationFromCoordinates(45.123, 7.988); err != nil || got != (place{"italy", "vercelli"}) {
+				t.Errorf("got %v, %v", got, err)
+			}
+		}()
+	}
+	workers.Wait()
+	if n := requests.Load(); n != 1 {
+		t.Errorf("%d requests, want 1", n)
+	}
+}
+
+func TestSortSaysWhatToDoWhenLookupsFail(t *testing.T) {
+	requireExiftoolForTest(t)
+	ses := newSession()
+	ses.hermetic(t)
+	ses.fakeGeocoder(t, func(_ int32, w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusForbidden)
+	})
+	src, lib := t.TempDir(), t.TempDir()
+	photo := filepath.Join(src, "a.jpg")
+	writeTestJPEG(t, photo, 10, 45.123, 7.988, "2024:06:01 09:00:00")
+	var err error
+	out := captureStdout(t, func() { err = ses.runSort(src, lib, 1, false, false, false) })
+	if err == nil {
+		t.Error("sort reported success")
+	}
+	if !strings.Contains(out, "Not sorted because the place lookup failed: 1") || !strings.Contains(out, "--offline") {
+		t.Errorf("the summary doesn't say what to do:\n%s", out)
+	}
+	mustExist(t, photo)
 }
 
 func TestOnlineLookupGivesUpOnAFailingService(t *testing.T) {

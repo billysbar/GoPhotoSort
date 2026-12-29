@@ -387,6 +387,9 @@ func (ses *session) processMediaFileInternal(mediaPath, sourceBasePath, destBase
 		return &NoGPSError{File: mediaPath, Err: err}
 	}
 	if err != nil {
+		if !errors.Is(err, errInterrupted) {
+			ses.lookupsFailed.Add(1)
+		}
 		return fmt.Errorf("failed to get location for %s: %v", filepath.Base(mediaPath), err)
 	}
 

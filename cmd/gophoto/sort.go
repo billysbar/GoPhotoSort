@@ -124,6 +124,7 @@ func (ses *session) runSort(source, dest string, workers int, preview, noCleanup
 	}
 	ses.takePlacedFiles() // start this run's record afresh
 	ses.sidecarsMoved.Store(0)
+	ses.lookupsFailed.Store(0)
 
 	// Silence the individual passes' summary blocks so we can print one combined
 	// summary. --verbose opts back into the full per-pass output.
@@ -325,6 +326,10 @@ func (r *sortRun) printSummary() error {
 	}
 	if n := r.ses.sidecarsMoved.Load(); n > 0 {
 		outf("   Edit files (.xmp, .aae, .thm) kept with their photos: %d\n", n)
+	}
+	if n := r.ses.lookupsFailed.Load(); n > 0 {
+		outf("   Not sorted because the place lookup failed: %d, still in %s\n", n, r.source)
+		outln("   Run the same command later, or add --offline to sort them by filename or date")
 	}
 	if remaining > 0 {
 		outf("   Unsorted (no GPS, date or location): %d → %s\n", remaining, r.staging)
