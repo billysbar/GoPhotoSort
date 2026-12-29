@@ -9,6 +9,12 @@ All notable changes are documented here. The format follows
 ### Changed
 - The help for `backup` says what it is for: keeping a copy of a folder up to date.
 
+### Fixed
+- Photos from Kawasaki, Saitama, Kamakura, Otsu, Versailles, Oakland, Berkeley,
+  Santa Monica and Jersey City are no longer filed under the big city next to them.
+  With `--offline`, they are sorted by filename or date instead. Photos that are
+  already in a library stay where they are.
+
 ## [1.1.0] - 2026-12-24
 
 ### Added
