@@ -442,13 +442,26 @@ type offlineLocation struct {
 	lonMax  float64
 }
 
-// offlineLocations maps coordinates to places without a network call.
+// offlineLocations maps coordinates to places without a network call. It is used
+// before the online lookup, which gives some big cities' districts as cities
+// (Shinjuku, City of Westminster). So a box should leave out the separate cities
+// around it; one that can't is in parts.
 var offlineLocations = []offlineLocation{
 	// Japan major cities
-	{"yokohama", "japan", 35.3, 35.5, 139.5, 139.8}, // before Tokyo, whose box overlaps it
-	{"tokyo", "japan", 35.4, 35.9, 139.4, 139.9},
+	// Yokohama without Kamakura.
+	{"yokohama", "japan", 35.3, 35.37, 139.6, 139.7},
+	{"yokohama", "japan", 35.37, 35.5, 139.5, 139.7},
+	// Tokyo without Saitama in the north and Kawasaki, which lies along the
+	// river that runs from the north-west to the bay at Haneda.
+	{"tokyo", "japan", 35.645, 35.795, 139.4, 139.9},
+	{"tokyo", "japan", 35.625, 35.645, 139.585, 139.9},
+	{"tokyo", "japan", 35.605, 35.625, 139.62, 139.9},
+	{"tokyo", "japan", 35.585, 35.605, 139.665, 139.9},
+	{"tokyo", "japan", 35.56, 35.585, 139.685, 139.9},
+	{"tokyo", "japan", 35.55, 35.56, 139.71, 139.9},
+	{"tokyo", "japan", 35.532, 35.55, 139.765, 139.9},
 	{"osaka", "japan", 34.5, 34.8, 135.3, 135.7},
-	{"kyoto", "japan", 34.9, 35.1, 135.6, 135.9},
+	{"kyoto", "japan", 34.9, 35.1, 135.6, 135.83}, // not Otsu
 	{"kanazawa", "japan", 36.5, 36.7, 136.5, 136.8},
 	{"hiroshima", "japan", 34.3, 34.5, 132.3, 132.6},
 	{"nagoya", "japan", 35.0, 35.3, 136.7, 137.1},
@@ -481,7 +494,7 @@ var offlineLocations = []offlineLocation{
 	{"yogyakarta", "indonesia", -7.9, -7.7, 110.3, 110.4},
 
 	// Europe - Western
-	{"paris", "france", 48.7, 49.0, 2.1, 2.5},
+	{"paris", "france", 48.7, 49.0, 2.18, 2.5}, // not Versailles
 	{"marseilles", "france", 43.2, 43.4, 5.3, 5.4},
 	{"nice", "france", 43.6, 43.8, 7.2, 7.3},
 	{"lyon", "france", 45.7, 45.8, 4.8, 4.9},
@@ -600,9 +613,16 @@ var offlineLocations = []offlineLocation{
 	{"saint-petersburg", "russia", 59.9, 60.0, 30.3, 30.4},
 
 	// North America
-	{"new-york", "united-states", 40.5, 40.9, -74.1, -73.7},
-	{"los-angeles", "united-states", 33.9, 34.3, -118.5, -118.1},
-	{"san-francisco", "united-states", 37.6, 37.9, -122.6, -122.2},
+	// New York in parts, to leave out Jersey City and Hoboken.
+	{"new-york", "united-states", 40.5, 40.65, -74.1, -73.7},
+	{"new-york", "united-states", 40.65, 40.7, -74.05, -73.7}, // with the Statue of Liberty
+	{"new-york", "united-states", 40.7, 40.77, -74.02, -73.7},
+	{"new-york", "united-states", 40.77, 40.9, -74.0, -73.7},
+	// Los Angeles in parts, to leave out Santa Monica.
+	{"los-angeles", "united-states", 33.9, 33.995, -118.5, -118.1},
+	{"los-angeles", "united-states", 33.995, 34.05, -118.443, -118.1},
+	{"los-angeles", "united-states", 34.05, 34.3, -118.5, -118.1},
+	{"san-francisco", "united-states", 37.6, 37.9, -122.6, -122.35}, // not Oakland and Berkeley
 	{"chicago", "united-states", 41.7, 42.1, -87.9, -87.5},
 	{"las-vegas", "united-states", 36.1, 36.2, -115.2, -115.1},
 	{"miami", "united-states", 25.7, 25.8, -80.3, -80.2},

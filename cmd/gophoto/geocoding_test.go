@@ -104,6 +104,40 @@ func TestTryOfflineMapping(t *testing.T) {
 		{"Johor Bahru, Malaysia", 1.4927, 103.7414, place{}}, // was Singapore
 		{"Basel", 47.5596, 7.5886, place{"switzerland", "basel"}},
 		{"Geneva", 46.2044, 6.1432, place{"switzerland", "geneva"}},
+
+		// Cities next to a big one are left to the online lookup, but the big
+		// one's own districts are not: the lookup calls Shinjuku a city.
+		{"Kawasaki", 35.531, 139.697, place{}},                 // was Tokyo
+		{"Kawasaki, Musashi-Kosugi", 35.576, 139.659, place{}}, // was Tokyo
+		{"Saitama, Urawa", 35.858, 139.657, place{}},           // was Tokyo
+		{"Tokyo, Shinjuku", 35.690, 139.700, place{"japan", "tokyo"}},
+		{"Tokyo, Asakusa", 35.715, 139.797, place{"japan", "tokyo"}},
+		{"Tokyo, Haneda Terminal 3", 35.5446, 139.7686, place{"japan", "tokyo"}},
+		{"Tokyo, Kamata", 35.5625, 139.716, place{"japan", "tokyo"}},
+		{"Tokyo, Futako-Tamagawa", 35.6116, 139.6265, place{"japan", "tokyo"}},
+		{"Kamakura", 35.319, 139.550, place{}}, // was Yokohama
+		{"Yokohama, Hakkeijima", 35.337, 139.646, place{"japan", "yokohama"}},
+		{"Otsu", 35.004, 135.868, place{}}, // was Kyoto
+		{"Kyoto, Gion", 35.0037, 135.7752, place{"japan", "kyoto"}},
+		{"Kyoto, Daigo-ji", 34.951, 135.8196, place{"japan", "kyoto"}},
+		{"Versailles", 48.804, 2.134, place{}}, // was Paris
+		{"Paris, Louvre", 48.861, 2.336, place{"france", "paris"}},
+		{"Paris, Bois de Boulogne", 48.862, 2.249, place{"france", "paris"}},
+		{"Berkeley", 37.870, -122.268, place{}}, // was San Francisco
+		{"Oakland", 37.804, -122.271, place{}},  // was San Francisco
+		{"San Francisco, Golden Gate Bridge", 37.8199, -122.4783, place{"united-states", "san-francisco"}},
+		{"San Francisco, Treasure Island", 37.8235, -122.3706, place{"united-states", "san-francisco"}},
+		{"Santa Monica", 34.019, -118.491, place{}}, // was Los Angeles
+		{"Los Angeles, Hollywood", 34.1016, -118.3267, place{"united-states", "los-angeles"}},
+		{"Los Angeles, Venice Beach", 33.985, -118.473, place{"united-states", "los-angeles"}},
+		{"Los Angeles, Getty Center", 34.078, -118.474, place{"united-states", "los-angeles"}},
+		{"Jersey City", 40.728, -74.078, place{}},                  // was New York
+		{"Jersey City, Exchange Place", 40.7163, -74.033, place{}}, // was New York
+		{"New York, Times Square", 40.758, -73.985, place{"united-states", "new-york"}},
+		{"New York, Battery Park", 40.7033, -74.017, place{"united-states", "new-york"}},
+		{"New York, Statue of Liberty", 40.6892, -74.0445, place{"united-states", "new-york"}},
+		{"New York, Brooklyn", 40.678, -73.944, place{"united-states", "new-york"}},
+		{"New York, St. George", 40.6437, -74.0736, place{"united-states", "new-york"}},
 	} {
 		if got, ok := tryOfflineMapping(c.lat, c.lon); got != c.want || ok != (c.want != place{}) {
 			t.Errorf("%s = %v (%v), want %v", c.name, got, ok, c.want)

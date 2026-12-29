@@ -291,7 +291,9 @@ doesn't bring empty folders back.
 
 Coordinates are looked up in this order:
 
-1. **Built-in table** of about 200 cities, with no network access.
+1. **Built-in table** of about 200 cities, with no network access. It holds rough
+   outlines: large neighbours such as Kawasaki (Tokyo) and Versailles (Paris) are
+   left to step 3, but a small town at a city's edge can be filed under the city.
 2. **In-memory cache** for the run, keyed to about 110 m, so a folder of
    photos from one place makes one lookup.
 3. **OpenStreetMap Nominatim**. Coordinates are rounded to 3 decimal places
