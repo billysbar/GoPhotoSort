@@ -84,6 +84,9 @@ type session struct {
 	sidecarClaims pathSet
 	// sidecarsMoved counts the edit files sort has put in the library.
 	sidecarsMoved atomic.Int64
+	// lookupsFailed counts the files sort left in the source because the online
+	// lookup of their place failed.
+	lookupsFailed atomic.Int64
 	// metaSources are the batched reads that readMediaMeta is served from.
 	metaSources   map[string]metaSource
 	metaSourcesMu sync.RWMutex

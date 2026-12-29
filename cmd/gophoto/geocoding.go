@@ -225,10 +225,26 @@ var geocodeResultCache = newGeocodeCache()
 type geocodeCache struct {
 	mu      sync.RWMutex
 	entries map[string]place // the zero place means nothing is there
+	lookups map[string]*sync.Mutex
 }
 
 func newGeocodeCache() *geocodeCache {
-	return &geocodeCache{entries: make(map[string]place)}
+	return &geocodeCache{entries: make(map[string]place), lookups: make(map[string]*sync.Mutex)}
+}
+
+// lockSpot makes other workers with a photo from the same spot wait until
+// unlock is called, so that they find the answer here instead of asking too.
+func (c *geocodeCache) lockSpot(lat, lon float64) (unlock func()) {
+	key := geocodeCacheKey(lat, lon)
+	c.mu.Lock()
+	l, ok := c.lookups[key]
+	if !ok {
+		l = &sync.Mutex{}
+		c.lookups[key] = l
+	}
+	c.mu.Unlock()
+	l.Lock()
+	return l.Unlock
 }
 
 func geocodeCacheKey(lat, lon float64) string {
@@ -268,6 +284,8 @@ func (ses *session) getLocationFromCoordinates(lat, lon float64) (place, error) 
 	if offlineLocation, ok := tryOfflineMapping(lat, lon); ok {
 		return offlineLocation, nil
 	}
+
+	defer geocodeResultCache.lockSpot(lat, lon)()
 
 	// Reuse a result already resolved this run for the same place (rounded
 	// coordinates) before making any network call.
