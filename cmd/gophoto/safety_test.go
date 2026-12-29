@@ -668,3 +668,89 @@ func TestGuessedPlacesAreNeitherSavedNorUsed(t *testing.T) {
 		t.Error(err)
 	}
 }
+
+func TestSavedPlacesSurviveAnotherRun(t *testing.T) {
+	// Two sorts into different libraries can run at once. Each used to write
+	// back everything it had read at its start, without the other's answers.
+	ses := newSession()
+	dir := t.TempDir()
+	path := filepath.Join(dir, "locations.json")
+	t.Setenv("GOPHOTO_LOCATIONS_DB", path)
+	a, errA := NewLocationDB()
+	b, errB := NewLocationDB()
+	if errA != nil || errB != nil {
+		t.Fatal(errA, errB)
+	}
+	if err := a.SaveLocationMapping("Torquay", "England"); err != nil {
+		t.Fatal(err)
+	}
+	if err := b.SaveLocationMapping("Whitby", "England"); err != nil {
+		t.Fatal(err)
+	}
+	after, err := NewLocationDB()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, city := range []string{"torquay", "whitby"} {
+		if _, found, _ := after.GetCountryForCity(city); !found {
+			t.Errorf("the answer for %s was lost", city)
+		}
+	}
+
+	// A sort with nothing to save doesn't write the file.
+	before, err := os.Stat(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chtimes(path, before.ModTime(), before.ModTime().Add(-time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	before, _ = os.Stat(path)
+	if err := ses.processOrganizeByLocation(t.TempDir(), t.TempDir(), false, false); err != nil {
+		t.Fatal(err)
+	}
+	if now, err := os.Stat(path); err != nil || !now.ModTime().Equal(before.ModTime()) {
+		t.Errorf("the file was written without a new answer (%v)", err)
+	}
+
+	// A file damaged since it was read is left for the user to repair.
+	mustWrite(t, path, "{not json")
+	if err := a.SaveLocationMapping("Hull", "England"); err == nil {
+		t.Error("saving to a damaged file reported success")
+	}
+	if got, _ := os.ReadFile(path); string(got) != "{not json" {
+		t.Errorf("the damaged file was overwritten: %q", got)
+	}
+	if left, _ := filepath.Glob(filepath.Join(dir, partialPrefix+"*")); len(left) > 0 {
+		t.Errorf("left behind: %v", left)
+	}
+}
+
+func TestSavingPlacesKeepsLinkAndPermissions(t *testing.T) {
+	dir := t.TempDir()
+	real, link := filepath.Join(dir, "dotfiles", "places.json"), filepath.Join(dir, "locations.json")
+	mustWrite(t, real, "{}")
+	if err := os.Chmod(real, 0o640); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(real, link); err != nil {
+		t.Skip("symlinks unsupported:", err)
+	}
+	t.Setenv("GOPHOTO_LOCATIONS_DB", link)
+	ldb, err := NewLocationDB()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ldb.SaveLocationMapping("Torquay", "England"); err != nil {
+		t.Fatal(err)
+	}
+	if info, err := os.Lstat(link); err != nil || info.Mode()&os.ModeSymlink == 0 {
+		t.Errorf("the link was replaced (%v)", err)
+	}
+	if info, err := os.Stat(real); err != nil || info.Mode().Perm() != 0o640 {
+		t.Errorf("permissions changed: %v (%v)", info.Mode(), err)
+	}
+	if got, _ := os.ReadFile(real); !strings.Contains(string(got), "torquay") {
+		t.Errorf("the answer isn't in the linked file: %s", got)
+	}
+}
