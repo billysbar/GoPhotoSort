@@ -6,6 +6,8 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-29
+
 ### Changed
 - The help for `backup` says what it is for: keeping a copy of a folder up to date.
 - When place lookups fail, the summary of `sort` says how many photos were left in the
@@ -56,6 +58,7 @@ First public release.
 - Places outside the built-in list of cities are looked up with OpenStreetMap.
   Only rounded coordinates are sent, and `--offline` prevents it.
 
-[Unreleased]: https://github.com/billysbar/GoPhotoSort/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/billysbar/GoPhotoSort/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/billysbar/GoPhotoSort/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/billysbar/GoPhotoSort/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/billysbar/GoPhotoSort/releases/tag/v1.0.0
