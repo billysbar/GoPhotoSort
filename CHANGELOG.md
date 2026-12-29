@@ -14,6 +14,8 @@ All notable changes are documented here. The format follows
   Santa Monica and Jersey City are no longer filed under the big city next to them.
   With `--offline`, they are sorted by filename or date instead. Photos that are
   already in a library stay where they are.
+- Your answers to "where is this?" are no longer lost when two sorts run at the same
+  time, or when the computer stops while they are being saved.
 
 ## [1.1.0] - 2026-12-24
 

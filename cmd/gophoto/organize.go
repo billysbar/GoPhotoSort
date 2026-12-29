@@ -65,12 +65,6 @@ func NewLocationDB() (*LocationDB, error) {
 	return ldb, nil
 }
 
-// Close closes the location database
-func (ldb *LocationDB) Close() error {
-	// Save any pending changes to file
-	return ldb.saveToFile()
-}
-
 // loadFromFile loads the location mappings from the JSON file
 func (ldb *LocationDB) loadFromFile() error {
 	data, err := os.ReadFile(ldb.filePath)
@@ -87,20 +81,55 @@ func (ldb *LocationDB) loadFromFile() error {
 	return nil
 }
 
-// saveToFile saves the location mappings to the JSON file
-func (ldb *LocationDB) saveToFile() error {
+// saveToFile adds one place to the JSON file. It reads the file again first,
+// because another sort may have saved places since this one started, and
+// replaces it in one step, so a crash can't leave half of it.
+func (ldb *LocationDB) saveToFile(city string, mapping LocationMapping) (err error) {
 	if ldb.filePath == "" {
 		return nil // in-memory only (see processOrganizeByLocation)
 	}
-	data, err := json.MarshalIndent(ldb.mappings, "", "  ")
+	path := ldb.filePath
+	if real, err := filepath.EvalSymlinks(path); err == nil {
+		path = real // replace the file, not the link to it
+	}
+	saved := &LocationDB{filePath: path, mappings: make(map[string]LocationMapping)}
+	if err := saved.loadFromFile(); err != nil && !os.IsNotExist(err) {
+		return err
+	}
+	saved.mappings[city] = mapping
+	data, err := json.MarshalIndent(saved.mappings, "", "  ")
 	if err != nil {
 		return err
 	}
 
-	if err := os.MkdirAll(filepath.Dir(ldb.filePath), 0700); err != nil {
+	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
 		return err
 	}
-	return os.WriteFile(ldb.filePath, data, 0600)
+	tmp, err := os.CreateTemp(filepath.Dir(path), partialPrefix+"*"+partialSuffix)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		if err != nil {
+			tmp.Close()
+			os.Remove(tmp.Name())
+		}
+	}()
+	if info, err := os.Stat(path); err == nil {
+		if err := tmp.Chmod(info.Mode().Perm()); err != nil {
+			return err
+		}
+	}
+	if _, err := tmp.Write(data); err != nil {
+		return err
+	}
+	if err := tmp.Sync(); err != nil {
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		return err
+	}
+	return os.Rename(tmp.Name(), path)
 }
 
 // placeLookupKey is how names are written in the saved and built-in lists:
@@ -127,16 +156,15 @@ func (ldb *LocationDB) SaveLocationMapping(city, country string) error {
 		return fmt.Errorf("city and country cannot be empty")
 	}
 
-	// Create or update the mapping
-	ldb.mappings[city] = LocationMapping{
+	mapping := LocationMapping{
 		CityName:      city,
 		Country:       country,
 		UserConfirmed: true,
 		CreatedAt:     time.Now(),
 	}
 
-	// Save to file immediately
-	return ldb.saveToFile()
+	ldb.mappings[city] = mapping
+	return ldb.saveToFile(city, mapping)
 }
 
 // ListAllMappings returns the places the user has confirmed.
@@ -223,9 +251,6 @@ func (ses *session) processOrganizeByLocation(sourcePath, destPath string, dryRu
 		// an empty, unsaved database so the damaged file is not overwritten.
 		outf("⚠️  Location database unreadable (%v); continuing without saved mappings\n", err)
 		locationDB = &LocationDB{mappings: make(map[string]LocationMapping)}
-	}
-	if !dryRun {
-		defer locationDB.Close() // saves it
 	}
 
 	// Show existing mappings
